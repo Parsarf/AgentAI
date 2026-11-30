@@ -4,26 +4,16 @@ Every route rechecks identity/membership and scopes all queries by the
 verified account. Execution stays disabled until the host connects a probed
 gateway; budget/queue refusals are recorded without any native call.
 """
-import uuid
 from django.http import JsonResponse, HttpResponseRedirect
-from django.shortcuts import render
 from agentai_platform.adapters import CapabilityUnavailable
 from agentai_platform.budget import BudgetDenied
 from agentai_platform.chat import denial_category, MAX_MESSAGE_CHARS
-from agentai_platform import request_states, timing
+from agentai_platform import timing
 from agentai_platform.security import NotFound
 from agentai_platform.lifecycle.types import Conflict
 from . import wiring
 from .services import Denied, rate
 from .views import endpoint, customer
-
-ERROR_CATEGORIES = {
-    'budget_denied': 'This request cannot start: a spending limit you set in Settings > Usage has been reached, or your plan is not active. Nothing was charged or started.',
-    'queue_full': 'You already have the maximum number of waiting requests.',
-    'request_conflict': 'This send conflicts with an existing request or changed payload.',
-    'conversation_conflict': 'Conversation limit reached for this project.',
-    'project_limit_reached': 'Project limit reached.',
-}
 
 
 def execution_on():
@@ -258,67 +248,3 @@ def prewarm(account_id):
     except Exception:
         pass      # Conflict (already starting, slot busy) or any lookup problem: the first message wakes the cell as before
 
-
-@endpoint(['GET'])
-def chat_page(request):
-    denied = customer(request)
-    if denied:
-        return HttpResponseRedirect('/account/login/')
-    prewarm(request.account_id)
-    s = service()
-    p = principal(request)
-    project_id = request.GET.get('project') or None
-    conversation_id = request.GET.get('conversation') or None
-    nothing_asked = not project_id and not conversation_id and not request.GET.get('error')
-    projects = s.projects(p)
-    if project_id and not any(item['id'] == project_id for item in projects):
-        project_id = None
-    conversations = s.conversations(p, project_id)
-    if conversation_id and not any(item['id'] == conversation_id for item in conversations):
-        conversation_id = None
-    if nothing_asked and projects:
-        # Open straight into a usable chat: the newest conversation of the first project, or a fresh one.
-        project_id = projects[0]['id']
-        conversations = s.conversations(p, project_id)
-        if conversations:
-            conversation_id = conversations[-1]['id']
-        else:
-            try:
-                conversation_id = s.create_conversation(p, project_id)['id']
-                conversations = s.conversations(p, project_id)
-            except Conflict:
-                pass   # account setup incomplete: keep the empty state
-    transcript = s.messages(p, conversation_id) if conversation_id else None
-    artifacts, project_files = [], []
-    storage_ready = uploads_enabled = False
-    if conversation_id and transcript:
-        events_service = wiring.event_service()
-        for task in transcript['tasks'][:3]:
-            try:
-                task['events'] = [e for e in events_service.events(p, task['id'], after=0, limit=50)['events']
-                                  if 'transcript update' not in str((e.get('payload') or {}).get('summary', ''))]
-            except Exception:
-                task['events'] = []
-    if project_id:
-        storage_ready = wiring.storage_ready()
-        uploads_enabled = wiring.uploads_on()
-        if storage_ready:
-            try:
-                store = wiring.store()
-                project_files = wiring.file_service(store).list_files(p, project_id)
-                artifacts = wiring.artifact_service(store).list_artifacts(p, project_id)
-            except Exception:
-                project_files, artifacts = [], []
-    error = request.GET.get('error') if request.GET.get('error') in ERROR_CATEGORIES else None
-    return render(request,'accounts/chat.html',{
-        'projects': projects, 'conversations': conversations,
-        'project_id': project_id, 'conversation_id': conversation_id,
-        'transcript': transcript, 'send_key': uuid.uuid4().hex,
-        'error': error, 'error_text': ERROR_CATEGORIES.get(error or ''),
-        'category': request.GET.get('category', ''),
-        'execution_enabled': execution_on(),
-        'working': execution_on() and any(t.get('state') in request_states.ACTIVE for t in (transcript or {}).get('tasks', [])),
-        'artifacts': artifacts, 'project_files': project_files,
-        'live_streaming': False,
-        'storage_ready': storage_ready, 'uploads_enabled': uploads_enabled,
-        'nav': True, 'nav_here': 'chat', 'email': request.user.email})

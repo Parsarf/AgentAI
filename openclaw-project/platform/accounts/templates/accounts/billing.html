@@ -1,5 +1,5 @@
-{% extends 'accounts/base.html' %}{% block title %}Billing — AgentAI{% endblock %}{% block body %}
-<div class="pagehead"><h1>Billing</h1><p>Your plan, what it includes, and your invoices. Card details are entered only on Stripe's own pages and never reach AgentAI.</p></div>
+{% extends 'accounts/base.html' %}{% block title %}Billing · Lumina{% endblock %}{% block body %}
+<div class="pagehead"><h1>Billing</h1><p>Your plan, what it includes, and your invoices. Card details are entered only on Stripe's own pages and never reach Lumina.</p></div>
 {% if returned %}<div class="notice"><span><strong>Thanks — we are waiting for Stripe to confirm your payment.</strong> Your plan turns on only when Stripe confirms it, which usually takes under a minute. Refresh this page to check.</span></div>{% endif %}
 {% if cancelled %}<div class="notice warn"><span>Checkout was cancelled. Nothing was charged.</span></div>{% endif %}
 {% if v.access_mode == 'open' and v.status != 'active' and v.status != 'grace' and v.status != 'suspended' %}

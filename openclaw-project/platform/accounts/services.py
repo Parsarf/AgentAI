@@ -63,9 +63,11 @@ def deliver(user, purpose, raw, request_id):
     audit('system', identity.account_id, user.pk, 'mail.'+purpose, 'pending', request_id, op)
     try:
         page = 'activate' if purpose == 'onboarding' else 'reset'
-        count = send_mail('AgentAI account verification' if page == 'activate' else 'AgentAI account recovery',
-                         f'Open {settings.PUBLIC_ORIGIN}/account/{page}/ and paste this single-use code within 15 minutes:\n{raw}\n',
-                         settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+        subject, what = (('Activate your Lumina account', 'activate your Lumina account') if page == 'activate'
+                         else ('Your Lumina password reset code', 'choose a new password for your Lumina account'))
+        body = (f'Hello,\n\nTo {what}, open {settings.PUBLIC_ORIGIN}/account/{page}/ and paste this code. It works for 15 minutes and only once:\n\n{raw}\n\n'
+                'If you did not ask for this, ignore this email. Nothing changes until the code is used.\n\nLumina\n')
+        count = send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
         if count != 1: raise RuntimeError('Mail delivery uncertain')
     except Exception:
         # Delivery may have succeeded before timeout. Never retry automatically.

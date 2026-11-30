@@ -12,13 +12,13 @@ export function signInMessage(x: unknown): string {
 
 export function signUpMessage(x: unknown): string {
   if (x instanceof ApiError) {
-    if (x.status === 429) return 'Too many sign-ups from here. Please try again later.';
+    if (x.status === 429) return 'Too many requests from here. Please try again later.';
     if (x.code === 'weak_password') return 'Choose a longer, less common password (at least 12 characters is best).';
     if (x.code === 'invalid_email') return 'That does not look like an email address.';
-    if (x.code === 'signups_closed') return 'Sign-ups are closed right now.';
+    if (x.code === 'signups_closed') return 'Invitation requests are closed right now.';
     if (x.code === 'signups_full') return 'We are full right now. Please try again later.';
   }
-  return 'Could not create the account. Check your connection and try again.';
+  return 'Could not send the request. Check your connection and try again.';
 }
 
 /** The confirmation link carries the code in the query string: /app/verify?code=... */

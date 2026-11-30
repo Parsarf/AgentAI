@@ -28,7 +28,7 @@ class RequestAPIChecks(TestCase):
         self.assertEqual(self.post(a,'/v1/requests',{'message':'<script>private</script>','key':'fixed'}).json()['request']['id'],item['id'])
         self.assertEqual(b.get('/v1/requests/'+item['id'],secure=True).status_code,404)
         self.assertEqual(self.post(b,'/v1/requests/'+item['id']+'/cancel').status_code,404)
-        page=a.get('/account/requests/',secure=True);self.assertContains(page,'&lt;script&gt;private&lt;/script&gt;')
+        self.assertEqual(a.get('/account/requests/',secure=True)['Location'],'/app/activity')      # the old page opens Activity in the app
         self.assertEqual(self.post(a,'/v1/requests/'+item['id']+'/cancel').json()['request']['state'],'cancelled')
     def test_long_messages_and_untrusted_fields(self):
         a=self.clients[0]

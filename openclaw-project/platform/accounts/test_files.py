@@ -310,10 +310,3 @@ class FileHTTPChecks(TestCase):
         listing = a.get(f'/v1/projects/{project_id}/files', secure=True).json()
         self.assertEqual(len(listing['artifacts']), 2)  # result + bundle
         self.assertTrue(listing['artifacts'][-1]['display_name'].endswith('.zip'))
-
-    def test_chat_page_lists_files_section(self):
-        self.enable_storage()
-        a = self.signed()
-        page = a.get('/account/chat/?project=project-a', secure=True)
-        self.assertContains(page, 'Files &amp; results')
-        self.assertNotContains(page, 'Upload files (10MiB each')  # scan capability off

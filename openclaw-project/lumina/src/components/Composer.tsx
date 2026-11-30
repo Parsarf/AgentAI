@@ -68,7 +68,7 @@ export default function Composer({ conversationId, seed, onSent, autoFocus, onSt
       { id: 'start-Data', label: 'Analyze data', icon: <I.Chart width={18} height={18} />, tint: 'var(--tile-orange)', onSelect: () => start('Data') },
     ] : []),
     { id: 'files', section: 'Add', label: 'Attach files', icon: <I.Clip width={18} height={18} />, tint: 'var(--tile-gray)', trailing: 'Soon', disabled: true, onSelect: () => {} },
-    ...(app?.features.connectors ? [{ id: 'apps', label: 'Connect apps', hint: 'Gmail, Calendar, Drive and GitHub, read-only.', icon: <I.Out width={18} height={18} />, tint: 'var(--tile-red)', onSelect: () => { window.location.assign('/account/connections/'); } }] : []),
+    ...(app?.features.connectors ? [{ id: 'apps', label: 'Connect apps', hint: 'Gmail, Calendar, Drive and GitHub, read-only.', icon: <I.Out width={18} height={18} />, tint: 'var(--tile-red)', onSelect: () => { window.location.assign('/app/settings/access'); } }] : []),
   ];
   const active = respond !== 'auto' || goal;
 

@@ -155,28 +155,16 @@ class ChatHTTPChecks(TestCase):
             c.execute("SELECT state FROM customer_requests WHERE idempotency_key='denied'");self.assertEqual(c.fetchone()[0], 'cancelled')
             c.execute('SELECT count(*) FROM tasks');self.assertEqual(c.fetchone()[0], 1)      # only the first task; the refused one left nothing behind
 
-    def test_chat_page_flow_and_escaping(self):
-        conversation = self.conversation()
-        a = self.clients[0]
-        self.post(a, '/v1/conversations/' + conversation + '/send', {'message': '<script>x</script>', 'key': 'page1'})
-        page = a.get('/account/chat/', secure=True)
-        self.assertEqual(page.status_code, 200)
-        self.assertContains(page, 'Agent execution is not connected yet')
-        page = a.get('/account/chat/?conversation=' + conversation, secure=True)
-        self.assertContains(page, '&lt;script&gt;x&lt;/script&gt;')
-        self.assertContains(page, 'Cancel')
-        foreign = a.get('/account/chat/?conversation=' + self.conversation(client=1), secure=True)
-        self.assertNotContains(foreign, '&lt;script&gt;')
-        denied = a.get('/account/chat/?conversation=' + conversation + '&error=budget_denied&category=account_allowance_exhausted', secure=True)
-        self.assertContains(denied, 'This request cannot start')
-        self.assertContains(denied, 'account_allowance_exhausted')
-        self.assertEqual(a.get('/account/chat/?error=evil', secure=True).status_code, 200)
-        self.assertEqual(self.new_client().get('/account/chat/', secure=True).status_code, 302)
+    def test_the_old_chat_page_opens_the_app(self):
+        # The classic portal is gone (experience remodel R1): its address opens the app's chat, signed in or not.
+        for client in (self.clients[0], self.new_client()):
+            page = client.get('/account/chat/?conversation=' + self.conversation(), secure=True)
+            self.assertEqual((page.status_code, page['Location']), (302, '/app/chat'))
 
     def test_form_send_redirect_and_cancel_redirect(self):
         conversation = self.conversation()
         a = self.clients[0]
-        page = a.get('/account/chat/?conversation=' + conversation, secure=True)
+        page = a.get('/account/recover/', secure=True)                     # any classic form page hands out the form token
         import re
         from django.utils.http import urlencode
         token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page.content.decode()).group(1)
@@ -186,8 +174,8 @@ class ChatHTTPChecks(TestCase):
                           HTTP_REFERER='https://localhost/account/chat/?conversation=' + conversation)
         self.assertEqual(response.status_code, 302, response.content)
         self.assertTrue(response['Location'].startswith('/account/chat/?conversation=' + conversation))
-        follow = a.get(response['Location'], secure=True)
-        self.assertContains(follow, 'from the form')
+        self.assertEqual(a.get(response['Location'], secure=True)['Location'], '/app/chat')
+        self.assertIn('from the form', json.dumps(a.get('/v1/conversations/' + conversation + '/messages', secure=True).json()))
 
 
 class ExecutionSwitchChecks(ChatHTTPChecks):
@@ -205,34 +193,13 @@ class ExecutionSwitchChecks(ChatHTTPChecks):
         context = override_settings(SWITCHES_FILE=switches, SWITCH_FACTS_FILE=facts, SERVICE_ALLOCATION_MICROUSD=50_000_000)
         context.__enter__(); self.addCleanup(context.__exit__, None, None, None)
 
-    def test_page_and_send_reflect_the_switch(self):
+    def test_send_reflects_the_switch(self):
         conversation = self.conversation()
         a = self.clients[0]
-        page = a.get('/account/chat/?conversation=' + conversation, secure=True)
-        self.assertContains(page, 'Agent execution is not connected yet')
         self.switch_on()
-        page = a.get('/account/chat/?conversation=' + conversation, secure=True)
-        self.assertContains(page, 'Your assistant is live'); self.assertNotContains(page, 'http-equiv="refresh"')
         sent = self.post(a, '/v1/conversations/' + conversation + '/send', {'message': 'hello', 'key': 'live-1'})
         self.assertEqual(sent.status_code, 202, sent.content)
         self.assertEqual(sent.json()['request']['admission'], 'reserved')
-        page = a.get('/account/chat/?conversation=' + conversation, secure=True)
-        self.assertContains(page, 'http-equiv="refresh"')                     # refreshes itself while a task is waiting
-
-
-class DefaultOpenChecks(ChatHTTPChecks):
-    def test_chat_opens_into_a_ready_conversation_and_foreign_ids_do_not(self):
-        a = self.clients[0]
-        page = a.get('/account/chat/', secure=True)
-        self.assertContains(page, 'name="message"')                           # composer is there without clicking anything
-        self.assertEqual(len(self.service_conversations()), 1)
-        a.get('/account/chat/', secure=True)
-        self.assertEqual(len(self.service_conversations()), 1)                # reopening reuses it
-        other = self.conversation(client=1)
-        self.assertNotContains(a.get('/account/chat/?conversation=' + other, secure=True), 'name="message"')
-
-    def service_conversations(self):
-        return self.clients[0].get('/v1/conversations', secure=True).json()['conversations']
 
 
 class ArchiveChecks(ChatHTTPChecks):
@@ -246,8 +213,6 @@ class ArchiveChecks(ChatHTTPChecks):
         with connection.cursor() as c:
             c.execute('SELECT count(*) FROM chat_messages WHERE conversation_id=%s', [conversation]); self.assertEqual(c.fetchone()[0], 1)
         self.assertEqual(self.post(self.clients[1], '/v1/conversations/' + conversation + '/archive', {}).status_code, 404)
-        page = a.get('/account/chat/', secure=True)                          # opens a fresh conversation, not the archived one
-        self.assertNotContains(page, 'hello')
 
 
 class UiContractChecks(ChatHTTPChecks):

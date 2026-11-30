@@ -17,6 +17,7 @@ import SpendingLimits from '../components/SpendingLimits';
 import AccessPage from '../components/AccessPage';
 import DataControls from '../components/DataControls';
 import Organization from '../components/Organization';
+import Sheet from '../components/ui/Sheet';
 import '../components/settings.css';
 
 const TABS = [{ id: 'general', label: 'General' }, { id: 'assistant', label: 'Assistant' }, { id: 'access', label: 'Access' }, { id: 'integrations', label: 'Integrations' }, { id: 'usage', label: 'Usage' }, { id: 'account', label: 'Account' }] as const;
@@ -45,8 +46,19 @@ function UsageCard() {
   </section>;
 }
 
+/** Asks first, because it signs out every device and browser, this one included (the server ends every session: POST /auth/revoke-sessions). */
+function SignOutEverywhere({ onClose, signOut }: { onClose(): void; signOut(everywhere?: boolean): Promise<void> }) {
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const go = async () => { setBusy(true); setErr(''); try { await signOut(true); } catch { setErr('That did not go through, so you are still signed in everywhere. Please try again.'); setBusy(false); } };
+  return <Sheet side="center" title="Sign out everywhere?" onClose={onClose}
+    footer={<><button type="button" className="btn tertiary" onClick={onClose}>Cancel</button><button type="button" className="btn primary" disabled={busy} onClick={() => void go()}>{busy ? 'Signing out…' : 'Sign out everywhere'}</button></>}>
+    <p>This signs you out on every device and browser, this one included. You can sign in again with your email and password.</p>
+    {err && <p className="err" role="alert">{err}</p>}
+  </Sheet>;
+}
+
 export function Settings() {
-  const { app, signOut } = useData(); const s = useSettings(); const [style, setStyle] = useAnswerStyle(); const frame = useFrame();
+  const { app, signOut } = useData(); const s = useSettings(); const [style, setStyle] = useAnswerStyle(); const frame = useFrame(); const [everywhere, setEverywhere] = useState(false);
   const { section } = useParams(); const nav = useNavigate(); const list = useRef<HTMLDivElement>(null);
   // A link elsewhere opens a section directly: /settings/access (the older ?tab=access still works).
   const legacy = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
@@ -84,7 +96,8 @@ export function Settings() {
         {tab === 'usage' && <><UsageCard /><SpendingLimits /><Credits /></>}
         {tab === 'account' && <><section className="panel card set-card" aria-labelledby="acct-h"><h2 id="acct-h" className="sr">Account</h2>
           <div className="set-id"><span className="set-avatar" aria-hidden="true">{(app?.user.email?.[0] ?? '?').toUpperCase()}</span><div><b>{app?.user.email}</b><p className="faint">Signed in</p></div></div>
-          <div className="int-row"><button className="btn" onClick={signOut}>Sign out</button><a className="btn tertiary" href="/account/">Classic view</a></div></section><Organization /><DataControls /></>}
+          <div className="int-row"><button className="btn" onClick={() => void signOut()}>Sign out</button><button className="btn tertiary" onClick={() => setEverywhere(true)}>Sign out everywhere</button></div></section>
+          {everywhere && <SignOutEverywhere onClose={() => setEverywhere(false)} signOut={signOut} />}<Organization /><DataControls /></>}
       </div>
     </Workspace>);
 }

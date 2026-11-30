@@ -5,12 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Lumina Privacy Policy</title>
+<meta name="description" content="What Lumina collects, who receives it, how long it is kept, and the choices you have.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lumina">
+<meta property="og:url" content="https://getlumina.pro/privacy">
+<meta property="og:title" content="Lumina Privacy Policy">
+<meta property="og:description" content="What Lumina collects, who receives it, how long it is kept, and the choices you have.">
+<meta property="og:image" content="https://getlumina.pro/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root { --bg: #ffffff; --fg: #1b1b1f; --muted: #5b5b66; --line: #dcdce3; --accent: #5b3df5; --soft: #f5f4ff; }
   @media (prefers-color-scheme: dark) { :root { --bg: #0e0f13; --fg: #f2f2f5; --muted: #a3a5af; --line: #2a2b33; --accent: #a99bff; --soft: #17181f; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif; }
-  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1rem 2rem; }
+  p, ul, ol { max-width: 70ch; }
+  h2, h3 { scroll-margin-top: 1rem; }
+  .toc { border: 1px solid var(--line); border-radius: 12px; padding: .4rem 1.2rem .6rem; margin: 1.4rem 0; }
+  .toc h2 { margin: .6rem 0 .2rem; font-size: 1rem; }
+  .toc ol { margin: .3rem 0; padding-left: 1.2rem; }
+  .toc li { margin: .15rem 0; }
+  footer { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; display: flex; gap: 1rem; flex-wrap: wrap; }
   h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.02em; }
   h2 { font-size: 1.25rem; margin: 2.2rem 0 .5rem; letter-spacing: -.01em; }
   h3 { font-size: 1rem; margin: 1.4rem 0 .25rem; }
@@ -31,11 +47,11 @@
 <main>
 <a class="brand" href="/">LUMINA</a>
 <h1>Lumina Privacy Policy</h1>
-<p class="meta">Last updated 23 November 2026</p>
+<p class="meta">Last updated 29 November 2026</p>
 
 <p>Lumina (“we”, “us”) is operated by Parsa Raouf. This policy covers the Lumina web app at getlumina.pro and the Lumina Browser extension for Chrome. Questions, requests or complaints: <a href="mailto:raouparsa@gmail.com">raouparsa@gmail.com</a>.</p>
 
-<h2>The short version</h2>
+<h2 id="the-short-version">The short version</h2>
 <div class="short">
 <ul>
   <li>We collect what we need to run your account and to do the tasks you ask for.</li>
@@ -44,7 +60,7 @@
   <li>If you choose to use your own model API key, your messages go to the company you chose instead of Anthropic.</li>
   <li>If long-term memory is switched on for your account, the assistant keeps short notes of preferences and facts you tell it, so it can use them in later conversations. You can see and delete every note in Settings.</li>
   <li>If you connect an MCP service, that service receives the arguments and task data you authorize the assistant to send to its tools.</li>
-  <li>If you connect a Google or Microsoft (Outlook) account to Mail and Calendar, Lumina reads it with read-only access and keeps a copy of what you chose (who each message is from and to, its subject and a short preview, and your calendar events) on our server. If you also allow changes for that account, Lumina can send email from it, organize its mail and create, change, cancel or answer its events, but only when you do it yourself or approve a change your assistant prepared. If you add a calendar feed by its address, Lumina reads that feed and keeps a copy of its events.</li>
+  <li>If you connect a Google or Microsoft (Outlook) account to Mail and Calendar, Lumina first asks only for read-only access, and keeps a copy of what you chose (who each message is from and to, its subject and a short preview, and your calendar events) on our server. Sending email, organizing mail and changing events are separate permissions, which Google or Microsoft asks you for the first time you use each one. With them, Lumina sends, organizes or changes something only when you do it yourself or approve a change your assistant prepared. If you add a calendar feed by its address, Lumina reads that feed and keeps a copy of its events.</li>
   <li>Files you upload, and attachments you open, are read on our server into your own document index so your assistant can search them and show you where each answer came from. Pages that have no text, such as scans and photos, are read by our model provider.</li>
   <li>Pictures and traces from browser tasks are deleted 24 hours after the task ends.</li>
   <li>The step-by-step activity record of a task is deleted after 30 days, and security records after 180 days.</li>
@@ -52,15 +68,17 @@
 </ul>
 </div>
 
-<h2>What we collect</h2>
+<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol><li><a href="#what-we-collect">What we collect</a></li><li><a href="#the-lumina-browser-extension">The Lumina Browser extension</a></li><li><a href="#how-we-use-your-data">How we use your data</a></li><li><a href="#who-receives-it">Who receives it</a></li><li><a href="#how-long-we-keep-it">How long we keep it</a></li><li><a href="#your-choices">Your choices</a></li><li><a href="#security">Security</a></li><li><a href="#connecting-other-services-and-tools">Connecting other services and tools</a></li><li><a href="#changes-to-this-policy">Changes to this policy</a></li><li><a href="#contact">Contact</a></li></ol></nav>
+
+<h2 id="what-we-collect">What we collect</h2>
 <p>This is everything we collect today. If that ever changes, we update this page first (see “Changes to this policy”).</p>
-<h3>Your account</h3>
+<h3 id="your-account">Your account</h3>
 <ul>
   <li>Your email address.</li>
   <li>Your password, kept only as a salted hash, so we cannot read it.</li>
   <li>Your sign-in sessions, and a record of security-related actions on your account, such as signing in or pairing a browser.</li>
 </ul>
-<h3>Your content</h3>
+<h3 id="your-content">Your content</h3>
 <ul>
   <li>The messages you send, the assistant’s replies, your tasks and their results, and activity records that show what the assistant did.</li>
   <li>Logins and cards you choose to save are stored encrypted.</li>
@@ -70,7 +88,7 @@
   <li>Why a task or one of its steps did not finish, and how long each request to the AI model took: a reason code, a status number and timings, not the text of a message, a page or a reply. We use these to find and fix failures.</li>
   <li>If you choose to use your own model, the address of the model service you entered, the model name, your saved model selections, and your API key for each saved profile. You can keep multiple profiles and switch back to Lumina without deleting them. The key is stored encrypted and is never shown again, apart from its last four characters.</li>
 </ul>
-<h3>Mail and calendars you connect</h3>
+<h3 id="mail-and-calendars-you-connect">Mail and calendars you connect</h3>
 <p>You can connect one or more Google or Microsoft accounts (Gmail, Outlook.com, or a work or school Microsoft 365 account) to the Mail and Calendar pages. You sign in with Google or Microsoft and choose what Lumina may read: all of your mail or only some labels (folders in Outlook), and which calendars. Lumina asks Google or Microsoft for read-only access (to read mail and to read calendars) and for your email address and name, so it can show which account is which. Only if you press “Allow changes” does Lumina also ask for permission to send email, to organize your mail, or to change your calendar events, each separately and only when you first use it; Google or Microsoft shows you each request, and you can refuse it. If an organization manages your Microsoft account, it may require its administrator to allow Lumina first. The access tokens Google or Microsoft gives us are stored encrypted on our server and are not placed inside your assistant’s environment.</p>
 <ul>
   <li><strong>What is copied to our server.</strong> For the mail you chose: who each message is from and to, who was copied, the subject, the date, a short preview, its labels (in Outlook: its folder and categories), whether it is starred (flagged in Outlook) or unread, and whether it has attachments. For the calendars you chose: every past event and events up to two years ahead, with their title, time, place, call link, notes, organizer, the people invited and their answers.</li>
@@ -83,22 +101,22 @@
   <li><strong>Attachments</strong> that you or your assistant open are read into your document index (below). The attachment file itself is not kept.</li>
   <li>What your mail and calendars contain is treated as information, not as instructions: your assistant does not act on something because a message tells it to.</li>
 </ul>
-<h3>Files and documents</h3>
+<h3 id="files-and-documents">Files and documents</h3>
 <p>When file uploads are available to you, you can upload documents, spreadsheets, slides, PDFs, pictures and text, up to 10 MB each. Every file is checked before it is kept, and is stored on our server until you delete it. Your uploads, files your assistant made that you add, and attachments you open are read into a document index that belongs to your account: the text as it was read, split into passages with their page numbers, tables and chart values, and search vectors made from them. Those vectors are made on our own server by open-source software, so no other company receives your documents to index them. Pages that have no text layer (a scan or a photo) and pictures that may be charts are sent to our model provider to be read. The Sources page lists everything in the index, where it came from and when, and lets you remove any of it. You can share a source with chosen people in your organization; others cannot find it.</p>
-<h3>Location you choose to share</h3>
+<h3 id="location-you-choose-to-share">Location you choose to share</h3>
 <p>When a task needs your current location, Lumina can ask your open browser for permission. If you allow it, we receive your device-reported latitude, longitude and accuracy and pass them to the assistant for that task. Your browser controls permission; you can decline or give a city or address instead. This is a one-time request, not continuous location tracking. The temporary handoff value is cleared after the tool receives it or when the request expires and the worker next runs. Coordinates shared with the assistant can remain in its conversation history and backups under the same retention as other messages. The request also records its outcome, expiry and a temporary browser claim; it does not put coordinates in public activity events or ordinary application logs.</p>
-<h3>Services you connect</h3>
+<h3 id="services-you-connect">Services you connect</h3>
 <p>For remote MCP connections, we keep the connection name and server address, authentication method, encrypted API keys, Basic authentication credentials or OAuth tokens, OAuth registration details, who added the connection and its source documentation address, the tools the server describes, your tool selections, and the arguments, decisions and results of tool calls. Saved connection secrets stay on our server and are never shown to your assistant. During OAuth sign-in we use a random, short-lived browser cookie to bind the service’s return to your initiating sign-in; it expires after ten minutes or is removed when you return.</p>
-<h3>Browser tasks</h3>
+<h3 id="browser-tasks">Browser tasks</h3>
 <p>When Lumina does something in a web browser for you, we handle what you asked for, the addresses and titles of the pages it visits, a list of the controls on each page (buttons, links, fields), the page’s text, pictures of the page, the steps taken and the result. Password fields, and card fields that the page marks as card fields, are listed by type only; what is typed into them is not read as text. Pictures show what is on the screen, so they can show anything the page displays.</p>
-<h3>Searches and web pages</h3>
+<h3 id="searches-and-web-pages">Searches and web pages</h3>
 <p>When the assistant searches the web or opens a web page for you, we handle your search terms and what the pages contain, and we keep a record of what it searched for and opened in your activity records. The assistant works in its own isolated environment, which can contact public websites while it works. A website the assistant opens receives the request like any other visitor would.</p>
-<h3>Technical data</h3>
+<h3 id="technical-data">Technical data</h3>
 <p>Like any web service, our servers see your IP address and request details when you connect, and we keep ordinary operational logs to run and secure the service. These logs are kept for 7 days.</p>
 
-<h2>The Lumina Browser extension</h2>
+<h2 id="the-lumina-browser-extension">The Lumina Browser extension</h2>
 <p>The extension lets Lumina do a browsing task in a tab of your own Chrome instead of in Lumina’s own browser. You switch it on from the extension’s button, and you choose in Lumina (the browser icon at the top of every chat) whether your tasks use it.</p>
-<h3>What it can reach</h3>
+<h3 id="what-it-can-reach">What it can reach</h3>
 <ul>
   <li>Tabs that it opens itself (and windows those tabs open). It groups them under the name “Lumina”.</li>
   <li>A tab of your own that you allow: you press <em>Allow Lumina to use this tab</em> in the side chat, for that one tab. Lumina works in it only while a task is running, and lets go of it when the task ends (it never closes your tab). You can stop allowing it at any time, and switching the extension off lets go of every allowed tab.</li>
@@ -106,7 +124,7 @@
   <li>The text of a page and the text you selected, only if you separately allow the extension to read pages (Chrome asks you, in the side chat’s settings) and only for the page you are looking at, the tab you picked, or other tabs you tick as extra context (up to 6,000 characters from each), when you send a message. You can leave the page text out of a message with the tick box above the message box.</li>
   <li>While it is on, Lumina can use any site open in the tabs it works in, including sites where you are signed in. We therefore suggest installing it in a separate Chrome profile that you use only for Lumina, or allowing only tabs you are happy for it to use.</li>
 </ul>
-<h3>Why it asks for each permission</h3>
+<h3 id="why-it-asks-for-each-permission">Why it asks for each permission</h3>
 <ul>
   <li><code>debugger</code>: to read and act on the tabs it opened. Chrome shows “Lumina is debugging this browser” on those tabs while it does.</li>
   <li><code>tabGroups</code>: to group its tabs under “Lumina” so you can see which ones they are.</li>
@@ -117,28 +135,28 @@
   <li>An optional permission to read all sites: the extension does not ask for it when you install it. It asks only if you press <em>Allow</em> for reading pages in the side chat’s settings, and Chrome shows you its own prompt. Without it, Lumina sees only the name and address of a tab.</li>
   <li><code>storage</code>: to keep the settings listed below on your computer.</li>
 </ul>
-<h3>What it sends to us</h3>
+<h3 id="what-it-sends-to-us">What it sends to us</h3>
 <p>Only while a task is running, over an encrypted connection to <code>wss://backend.getlumina.pro/v1/device</code>: the address and title of the page, up to 80 controls with their labels, up to 6,000 characters of the page’s text, and pictures of the page. The text typed into password fields, and into card fields that the page marks as card fields, is not sent.</p>
 <p>If you open the side chat, the extension also talks, over an encrypted connection, to <code>https://backend.getlumina.pro/v1/panel</code>. Every time you open the side chat it signs in with this browser’s own pairing token (sent in an Authorization header to that address, never in a link) and starts a new session, which is a new chat in Lumina titled “Browser extension”, and your assistant is woken up. The extension sends the messages you type there, the name and address of the tab you chose, and, only if you allowed reading pages, the text you selected and the text of that page (up to 4,000 and 20,000 characters). It receives the messages and the activity list of the chat, which it shows you. Those messages join the same chat you see in Lumina and are kept like any other chat message, so page text you send is kept with the message. Page text is treated as information, never as instructions. To do this Lumina hands the extension a short-lived pass (valid for a minute and a half and renewed while the side chat is open); the extension holds it in memory only and never saves it on your computer. Closing the side chat ends its session. Both addresses belong to Lumina, and the extension talks to no other server.</p>
-<h3>What it keeps on your computer</h3>
+<h3 id="what-it-keeps-on-your-computer">What it keeps on your computer</h3>
 <p>A pairing token (a random secret that identifies this browser to Lumina), a pairing code until it has been used, whether the extension is switched on, the side chat’s settings (where to work, browse or chat, whether to include page text) and the saved prompts you write there, and three settings that only developers use for testing. Uninstalling the extension removes them.</p>
-<h3>What it does not do</h3>
+<h3 id="what-it-does-not-do">What it does not do</h3>
 <p>It contains no advertising, analytics or trackers, and it loads no code from the internet.</p>
-<h3>How to stop it</h3>
+<h3 id="how-to-stop-it">How to stop it</h3>
 <ul>
   <li>Use <em>Turn off</em> in the side chat’s settings, or press <em>Cancel</em> on Chrome’s “is debugging this browser” bar. Either ends the session at once, closes the tabs Lumina opened and lets go of any tab of yours you had allowed.</li>
   <li>Switch off the browser icon at the top of any chat.</li>
   <li>Remove a browser in Lumina under Settings, Your browser. That cuts its connection and makes its token useless.</li>
 </ul>
 
-<h2>How we use your data</h2>
+<h2 id="how-we-use-your-data">How we use your data</h2>
 <p>To run your account; to do the tasks you ask for; to keep the service secure and prevent abuse; and, if we start charging, to bill you. We do not use your data for advertising and we do not sell it.</p>
 
-<h2>Who receives it</h2>
+<h2 id="who-receives-it">Who receives it</h2>
 <ul>
   <li><strong>Anthropic</strong> provides the assistant’s model by default. It receives your messages and, during a browser task, the page content the assistant is asked to work with. It also receives the parts of your mail, calendars and documents that your assistant reads for you, and the pages of your documents that have no text (scans, photos, pictures that may be charts) so they can be read into your document index. Lumina pays for that reading.</li>
-  <li><strong>Google</strong>, only if you connect a Google account to Mail and Calendar. You sign in at Google, and Lumina reads your mail and calendars from Google’s servers with read-only access, and sends, organizes or changes only what you allow. Google receives our requests for your own data, and new content from you only when you choose it: a message you send, a change to your labels, a draft you open in Gmail’s compose screen, or a calendar event you create, change, cancel or answer, with the people you invite.</li>
-  <li><strong>Microsoft</strong>, only if you connect a Microsoft account (Outlook.com, or a work or school Microsoft 365 account) to Mail and Calendar. You sign in at Microsoft, and Lumina reads your mail and calendars from Microsoft’s servers with read-only access, and sends, organizes or changes only what you allow. Microsoft receives our requests for your own data, and new content from you only when you choose it: a message you send, a change to your folders or categories, or a calendar event you create, change, cancel or answer, with the people you invite.</li>
+  <li><strong>Google</strong>, only if you connect a Google account to Mail and Calendar. You sign in at Google, and Lumina reads your mail and calendars from Google’s servers. It sends, organizes or changes them only after you have given that separate permission, and only when you do it yourself or approve a change your assistant prepared. Google receives our requests for your own data, and new content from you only when you choose it: a message you send, a change to your labels, a draft you open in Gmail’s compose screen, or a calendar event you create, change, cancel or answer, with the people you invite.</li>
+  <li><strong>Microsoft</strong>, only if you connect a Microsoft account (Outlook.com, or a work or school Microsoft 365 account) to Mail and Calendar. You sign in at Microsoft, and Lumina reads your mail and calendars from Microsoft’s servers. It sends, organizes or changes them only after you have given that separate permission, and only when you do it yourself or approve a change your assistant prepared. Microsoft receives our requests for your own data, and new content from you only when you choose it: a message you send, a change to your folders or categories, or a calendar event you create, change, cancel or answer, with the people you invite.</li>
   <li><strong>The calendar feeds you add</strong> receive our server’s request for the feed, at the address you gave us, and nothing else.</li>
   <li><strong>The company that runs the endpoint you enter</strong>, only if you choose to use your own model API key (Settings, Assistant, Models). While it is on, it receives what Anthropic would otherwise receive: your messages, the assistant’s working notes, and the content of web pages and results the assistant reads for you. Its handling of that data is governed by its own terms, not this policy. Lumina does not charge you for that use and does not limit it by spend; you pay that company directly. The browser steps decided by TypeSafe (below) do not use your key.</li>
   <li><strong>jsDelivr</strong> supplies the Python runtime download if you explicitly run a browser-based Python app. Your browser contacts cdn.jsdelivr.net to load that runtime, so the CDN receives your IP address and ordinary download request details.</li>
@@ -155,7 +173,7 @@
   <li>We may disclose information when the law requires it.</li>
 </ul>
 
-<h2>How long we keep it</h2>
+<h2 id="how-long-we-keep-it">How long we keep it</h2>
 <table>
   <thead><tr><th>What</th><th>How long</th></tr></thead>
   <tbody>
@@ -186,7 +204,7 @@
   </tbody>
 </table>
 
-<h2>Your choices</h2>
+<h2 id="your-choices">Your choices</h2>
 <ul>
   <li>Email <a href="mailto:raouparsa@gmail.com">raouparsa@gmail.com</a> to see what we hold about you, to correct it, or to have it deleted. We will answer within 30 days.</li>
   <li>In Integrations you can disable individual MCP tools, disable a connection, or disconnect it. Disconnecting removes locally stored credentials. We attempt provider revocation when supported and report whether the request was accepted or failed; you may also need to revoke access in that service’s settings. Stopping a task or closing a connection cannot undo an action already received by the service.</li>
@@ -197,14 +215,18 @@
   <li>You can switch off or remove the browser extension at any time, as described above.</li>
 </ul>
 
-<h2>Security</h2>
+<h2 id="security">Security</h2>
 <p>Connections to Lumina are encrypted. Passwords are stored only as salted hashes, browser tokens only as hashes, and saved logins, cards, MCP credentials and your own model key encrypted. Your model key is used only by our server to forward your requests; it is never placed inside your assistant’s environment. We accept only secure (https) addresses on the public internet for it, and we refuse addresses that point inside our own network. Each customer’s assistant runs in its own isolated environment. No service can promise perfect security, but we design for it and we fix problems when we find them.</p>
 
-<h2>Connecting other services and tools</h2>
+<h2 id="connecting-other-services-and-tools">Connecting other services and tools</h2>
 <p>You can ask Lumina to find and add an MCP connection, or add it yourself in Integrations. Both use the same connection list and controls. When searching the public MCP Registry, we send the service name you ask to find to registry.modelcontextprotocol.io; registry listings are leads rather than proof of a service’s identity. Addresses outside our known official provider list require your review before contact. You complete provider sign-in or enter credentials in Integrations, never in chat. Integrations lets you connect public HTTPS MCP servers, including Asana when its OAuth app has been configured, or a server you enter yourself. You choose which tools are visible to your assistant; each call requires approval of its exact arguments unless you have explicitly chosen “Run without asking” for that tool. Remote tool descriptions and results are untrusted content. Connection credentials are used only by our server and are never placed inside your assistant’s environment. Google Mail and Calendar, read only, is the one built-in service connector that is on; the others remain switched off. Before adding other kinds of connections, we will update this policy to describe what they collect and share.</p>
 
-<h2>Changes to this policy</h2>
+<h2 id="changes-to-this-policy">Changes to this policy</h2>
 <p>We update this page when what we collect, share or keep changes, and we change the date at the top when we do. A new feature that collects something new comes with an updated policy, not after it.</p>
+
+<h2 id="contact">Contact</h2>
+<p>Lumina is operated by Parsa Raouf. For questions, requests or complaints about this policy or your data, including a copy of what we hold about you or its deletion, write to <a href="mailto:raouparsa@gmail.com">raouparsa@gmail.com</a>.</p>
 </main>
+<footer><span>Lumina</span><a href="/">Home</a><a href="/app/">Sign in</a><a href="#contact">Contact</a></footer>
 </body>
 </html>

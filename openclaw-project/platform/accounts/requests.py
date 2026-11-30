@@ -1,6 +1,4 @@
-import uuid
-from django.http import JsonResponse,HttpResponseRedirect
-from django.shortcuts import render
+from django.http import JsonResponse
 from agentai_platform.request_queue import MAX_MESSAGE_CHARS
 from agentai_platform.lifecycle.types import Conflict
 from . import wiring
@@ -39,10 +37,3 @@ def cancel(request,request_id):
     else:
         result = q.cancel(p, request_id)
     return JsonResponse({'request': result}, status=202)
-
-@endpoint(['GET'])
-def page(request):
-    denied=customer(request)
-    if denied:return HttpResponseRedirect('/account/login/')
-    return render(request,'accounts/requests.html',{'requests':queue().get(principal(request)),'key':uuid.uuid4().hex,
-        'nav':True,'nav_here':'requests','email':request.user.email})

@@ -21,7 +21,7 @@ from . import signup as su
 from . import panel as pnl
 urlpatterns=[
  path('healthz',v.health),path('readyz',v.ready),path('',v.account_page),path('account/',v.account_page),
- path('account/ui',v.assets),path('account/ui/',v.assets),path('account/chat/',ch.chat_page),path('account/<str:page>/',v.account_page),path('auth/login',v.signin),path('auth/logout',v.signout),
+ path('account/ui',v.assets),path('account/ui/',v.assets),*[path(f'account/{page}/',v.portal_moved,{'page':page}) for page in v.PORTAL_MOVED],path('account/<str:page>/',v.account_page),path('auth/login',v.signin),path('auth/logout',v.signout),
  path('auth/recovery',v.recovery),path('auth/reset',v.finish,{'purpose':'recovery'}),
  path('auth/activate',v.finish,{'purpose':'onboarding'}),path('auth/signup',su.signup),path('auth/signup/verify',su.verify),path('v1/signup/config',su.config),path('auth/mfa',v.mfa),path('auth/revoke-sessions',v.revoke_sessions),
  path('v1/me',v.me),path('v1/csrf',api.csrf),path('v1/app',api.app),path('app/',shell.serve),path('app/<path:path>',shell.serve),path('v1/projects',v.projects),path('v1/projects/<str:project_id>',v.projects),
@@ -89,14 +89,11 @@ urlpatterns += [
  path('v1/account/telegram/link',tg.link),path('v1/account/telegram/unlink',tg.unlink),
  path('v1/account/telegram',tg.bindings),path('v1/telegram/webhook',tg.webhook),
 ]
-urlpatterns.insert(0,path('account/requests/',r.page))
-urlpatterns.insert(0,path('account/usage/',u.usage,{'page':True}))
 handler404='accounts.views.missing'
 handler500='accounts.views.failed'
 urlpatterns += [path('v1/account/connections',cn.connections),path('v1/account/connections/link',cn.link),
  path('v1/account/connections/callback',cn.callback),path('v1/account/connections/disconnect',cn.disconnect),
  path('v1/account/drafts',cn.drafts)]
-urlpatterns.insert(0,path('account/connections/',cn.connections,{'page':True}))
 from . import billing as bl
 urlpatterns += [path('v1/account/billing',bl.billing),path('v1/account/billing/checkout',bl.checkout),
  path('v1/account/billing/portal',bl.portal),path('v1/billing/webhook',bl.webhook)]

@@ -19,7 +19,7 @@ class UsageAPIChecks(TestCase):
         self.assertIsNone(result.json()['estimated_microusd'])
         self.assertFalse(result.json()['live_provider_accounting_verified'])
         self.assertEqual(b.get('/v1/costs',secure=True).status_code,503)
-        self.assertEqual(a.get('/account/usage/',secure=True).status_code,200)
+        self.assertEqual(a.get('/account/usage/',secure=True)['Location'],'/app/settings/usage')
         with self.assertRaises(CommandError):call_command('seed_trial',account='a',stdout=self.output)
         with connection.cursor() as c:
             c.execute("SELECT count(*) FROM entitlements WHERE account_id='a'");self.assertEqual(c.fetchone()[0],1)
