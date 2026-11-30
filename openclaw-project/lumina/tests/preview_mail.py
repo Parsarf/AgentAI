@@ -434,7 +434,7 @@ PROVIDERS = {
                   'needs_any': (microsoft_hub.MAIL_SCOPE, microsoft_hub.CALENDAR_SCOPE)}}
 wiring.sign_in_providers = lambda: PROVIDERS
 _real_switch = wiring.switch_on
-ON = {'mail_calendar_dashboard', 'mail_calendar_writes', 'open_access'}
+ON = {'mail_calendar_dashboard', 'mail_calendar_writes', 'open_access', 'open_signups'}      # open_signups: the sign-in page's invitation request (layout sweep)
 wiring.switch_on = lambda name: name in ON or _real_switch(name)
 
 

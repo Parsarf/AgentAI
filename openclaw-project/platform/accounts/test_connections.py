@@ -65,15 +65,6 @@ class ConnectionHTTPChecks(TestCase):
                 store.set('connectors_linking', False, 'owner')
                 self.assertEqual(self.post(a, '/v1/account/connections/link', {'service': 'gmail'}).json()['error'], 'feature_off')
 
-    def test_page_renders_honestly(self):
-        a = self.signed()
-        page = a.get('/account/connections/', secure=True)
-        self.assertEqual(page.status_code, 200)
-        text = page.content.decode()
-        self.assertIn('Linking is not available yet', text)
-        self.assertIn('Read-only', text)
-        self.assertNotIn('Disconnect', text)
-
     def test_disconnect_is_scoped_to_own_account(self):
         a, b = self.signed('a'), self.signed('b')
         with connection.cursor() as c:
@@ -91,7 +82,6 @@ class ConnectionHTTPChecks(TestCase):
             self.assertEqual(self.post(client, '/v1/account/connections/disconnect', {'connection_id': foreign}).status_code, 404)
             self.assertNotIn('ref-x', json.dumps(overview))
         own = [c for c in a.get('/v1/account/connections', secure=True).json()['connections'] if c['connection_id']][0]['connection_id']
-        page = a.get('/account/connections/', secure=True).content.decode()
-        self.assertIn('Disconnect', page)
+        self.assertEqual(a.get('/account/connections/', secure=True)['Location'], '/app/settings/access')
         self.assertEqual(self.post(a, '/v1/account/connections/disconnect', {'connection_id': own}).status_code, 200)
         self.assertEqual({c['state'] for c in a.get('/v1/account/connections', secure=True).json()['connections']}, {'not_connected'})

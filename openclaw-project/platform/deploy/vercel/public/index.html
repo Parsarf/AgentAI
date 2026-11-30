@@ -1,16 +1,156 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>AgentAI — Setup in progress</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Lumina · an AI assistant that asks before it acts</title>
+<meta name="description" content="An AI assistant that browses the web, works through your mail and calendar, and asks before it sends or changes anything. Private beta, by invitation.">
+<meta name="theme-color" content="#060608">
+<link rel="canonical" href="https://getlumina.pro/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lumina">
+<meta property="og:url" content="https://getlumina.pro/">
+<meta property="og:title" content="Lumina · an AI assistant that asks before it acts">
+<meta property="og:description" content="It browses the web, works through your mail and calendar, and asks before it sends or changes anything.">
+<meta property="og:image" content="https://getlumina.pro/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Lumina spark and the words: an AI assistant that asks before it acts.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101820;color:#edf2f6}body{margin:0;min-height:100vh;display:grid;place-items:center}main{max-width:38rem;margin:2rem;padding:2.5rem;border:1px solid #344454;border-radius:1rem;background:#16222e}p{line-height:1.7;color:#bdcbd7}.label{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:#8bdfcd}h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.04em;line-height:1.15}footer{margin-top:2rem;font-size:.9rem;color:#bdcbd7}
+/* Colours copied from lumina/src/styles/theme.css (the generator does not reach this folder). */
+:root{--bg:#060608;--surface:#0e0f13;--raised:#15161b;--text:#f2f2f5;--text-2:#a3a5af;--muted:#868995;--accent:#7455ff;--accent-hover:#9079ff;--accent-text:#b9abff;--success:#34d3a0;--warning:#f5b942;--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--edge:rgb(255 255 255 / .34);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif}
+a{color:var(--accent-text)}
+a:hover{color:var(--text)}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:12px;background:var(--surface);padding:8px 12px;z-index:2}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;flex-wrap:wrap}
+.mark{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600;letter-spacing:.18em;font-size:1.0625rem}
+.mark svg{color:var(--accent)}
+.site{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.site a.plain{color:var(--text-2);text-decoration:none;font-size:.9375rem}
+.site a.plain:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-size:.9375rem;font-weight:500;text-decoration:none;border:1px solid var(--edge);color:var(--text);background:rgb(255 255 255 / .04);white-space:nowrap}
+.btn:hover{background:rgb(255 255 255 / .08);color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:48px 0 72px}
+.hero .copy{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.badge{align-self:flex-start;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);border:1px solid rgb(116 85 255 / .5);border-radius:999px;padding:6px 12px}
+h1{margin:0;font-size:clamp(2.1rem,5vw,3.25rem);line-height:1.08;letter-spacing:-.02em;font-weight:600}
+.lead{margin:0;font-size:clamp(1.0625rem,2vw,1.1875rem);line-height:1.55;color:var(--text-2);max-width:34em}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.note{margin:0;font-size:.875rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.demo{flex:1 1 420px;min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px;margin:0}
+.bubble{align-self:flex-end;max-width:85%;background:#1c1c21;border-radius:16px;padding:12px 16px;line-height:1.5}
+.who{display:flex;align-items:center;gap:12px}
+.orb{flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd889,var(--warning) 60%,#8a5d0e)}
+.who b{display:block;font-weight:500}
+.who span{display:block;font-size:.8125rem;color:var(--muted)}
+.ask{border:1px solid rgb(245 185 66 / .4);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#0b0c10}
+.ask .row{display:flex;justify-content:space-between;gap:12px;font-size:.8125rem;color:var(--muted);flex-wrap:wrap}
+.ask .title{font-size:1rem;font-weight:500}
+.ask .when{font-size:.875rem;color:var(--text-2)}
+.fake{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fake span{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);font-size:.875rem;color:var(--text-2)}
+.fake span.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:72px}
+.three article{padding:28px;display:flex;flex-direction:column;gap:12px}
+.three svg{color:var(--accent-text)}
+h2{margin:0;font-size:1.25rem;font-weight:600;line-height:1.3}
+.three p{margin:0;font-size:.9375rem;color:var(--text-2)}
+.how{padding:40px;display:flex;flex-direction:column;gap:28px;margin-bottom:72px}
+.how h2{font-size:clamp(1.5rem,3vw,1.75rem)}
+.how .sub{margin:8px 0 0;color:var(--text-2)}
+.steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps .n{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgb(116 85 255 / .6);color:var(--accent-text);display:grid;place-items:center;font-size:.875rem;font-weight:600}
+.steps b{display:block;font-weight:600}
+.steps span.t{display:block;font-size:.875rem;color:var(--text-2);line-height:1.5}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:32px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
+footer nav{display:flex;gap:20px;flex-wrap:wrap}
+footer a{color:var(--text-2)}
+@media (max-width:820px){.three,.steps{grid-template-columns:1fr}.how{padding:28px 22px}.hero{padding:24px 0 56px}}
+@media (max-width:480px){.wrap{padding:0 16px}.site a.plain{display:none}.demo{padding:18px}}
 </style>
 </head>
-<body><main>
-<div class="label">AgentAI · Private beta</div>
-<h1>Your workspace is being prepared.</h1>
-<p>Customer sign-in and invitations will become available when setup is complete.</p>
-<p>Agent execution is not available yet.</p>
-<footer>Access is by invitation.</footer>
-</main></body></html>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="wrap">
+<header>
+<a class="mark" href="/" aria-label="Lumina, home"><svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 1c1 8 3 12 15 15-12 3-14 7-15 15-1-8-3-12-15-15C13 13 15 9 16 1z"/></svg>LUMINA</a>
+<nav class="site" aria-label="Site">
+<a class="plain" href="#how">How access works</a>
+<a class="plain" href="/privacy">Privacy</a>
+<a class="btn" href="/app/">Sign in</a>
+</nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-h">
+<div class="copy">
+<span class="badge">Private beta · by invitation</span>
+<h1 id="hero-h">An assistant that does the errands, and asks before it acts.</h1>
+<p class="lead">Lumina is an AI assistant that gets things done. It browses the web, works through your mail and calendar, and checks with you before it sends or changes anything.</p>
+<div class="actions"><a class="btn primary" href="/app/?signup=1">Request an invitation</a><a class="btn" href="/app/">Sign in</a></div>
+<p class="note">We open accounts one by one, and read every request.</p>
+</div>
+<figure class="card demo" aria-label="An example: Lumina found a time and waits for your OK before it sends the invitation">
+<div class="bubble">Find a time with Dana next week and send her an invite.</div>
+<div class="who"><span class="orb" aria-hidden="true"></span><div><b>Needs your OK to send</b><span>Checked both calendars · 3 steps · 41 s</span></div></div>
+<div class="ask">
+<div class="row"><span>Calendar invitation</span><span>from your calendar</span></div>
+<div class="title">Project check-in with Dana</div>
+<div class="when">Tuesday · 10:00 – 10:30 AM · video call</div>
+<div class="fake" aria-hidden="true"><span>Edit</span><span>Decline</span><span class="go">Approve and send</span></div>
+</div>
+</figure>
+</section>
+
+<section class="three" aria-label="What Lumina does">
+<article class="card">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg>
+<h2>Browses for you</h2>
+<p>Research, comparisons and forms, in Lumina's own browser. You can watch it work, and take over at any moment.</p>
+</article>
+<article class="card">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+<h2>Mail and calendar</h2>
+<p>One inbox and one calendar for your Google and Microsoft accounts. It drafts and schedules, and nothing is sent until you approve it.</p>
+</article>
+<article class="card">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+<h2>You stay in charge</h2>
+<p>Every step is recorded, and most changes to your mail and calendar can be undone. You set the spending limit, and it stops there.</p>
+</article>
+</section>
+
+<section id="how" class="card how" aria-labelledby="how-h">
+<div><h2 id="how-h">How access works</h2><p class="sub">Lumina is in private beta. We open accounts one by one, so that every new person gets a working assistant.</p></div>
+<ol class="steps">
+<li><span class="n" aria-hidden="true">1</span><span><b>Request an invitation</b><span class="t">Your email and a password. We read every request.</span></span></li>
+<li><span class="n" aria-hidden="true">2</span><span><b>Confirm your email</b><span class="t">One link, so we know the address is yours.</span></span></li>
+<li><span class="n" aria-hidden="true">3</span><span><b>We open your account</b><span class="t">You get an email from Lumina, then you sign in.</span></span></li>
+</ol>
+<div><a class="btn primary" href="/app/?signup=1">Request an invitation</a></div>
+</section>
+</main>
+
+<footer>
+<span>Lumina · Private beta · Earth imagery in the preview picture: NASA Earth Observatory</span>
+<nav aria-label="Footer"><a href="/privacy">Privacy policy</a><a href="/privacy#contact">Contact</a><a href="/app/">Sign in</a></nav>
+</footer>
+</div>
+</body>
+</html>

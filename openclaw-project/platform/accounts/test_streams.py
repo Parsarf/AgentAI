@@ -68,21 +68,3 @@ class StreamHTTPChecks(TestCase):
         self.assertIn('id: 1', event_chunk)
         # Cross-account subscriber gets nothing: b cannot even read the task.
         self.assertEqual(self.signed('b').get('/v1/tasks/task-a/events', secure=True).status_code, 404)
-
-    def test_timeline_renders_on_chat_page(self):
-        a = self.signed()
-        service = self._service()
-        actor = str(User.objects.get(email='a@example.invalid').pk)
-        with connection.cursor() as c:
-            c.execute("INSERT INTO customer_requests(sequence,account_id,id,actor_id,project_id,"
-                      "idempotency_key,payload_hash,message,state,created_epoch,conversation_id)"
-                      " VALUES (1,'a','req-ev',?,'project-a','evkey',?,'do the thing','waiting',100,'conversation-a')",
-                      [actor, '0' * 64])
-            c.execute("INSERT INTO tasks(account_id,project_id,conversation_id,id,state,budget_microusd)"
-                      " VALUES ('a','project-a','conversation-a','req-ev','running',0)")
-        service.append('a', 'req-ev', 'task_started', {'summary': 'dispatched'})
-        service.append('a', 'req-ev', 'result', {'summary': 'all done'})
-        page = a.get('/account/chat/?project=project-a&conversation=conversation-a', secure=True)
-        self.assertContains(page, 'task_started')
-        self.assertContains(page, 'dispatched')
-        self.assertContains(page, 'all done')

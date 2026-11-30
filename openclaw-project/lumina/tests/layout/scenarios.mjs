@@ -16,6 +16,12 @@ export function scenarios() {
   return [
     // The whole application on the real server code (tests/preview_mail.py).
     { fx: 'mail', name: 'login', path: '/app/', anon: true, ready: 'form, input' },
+    // Requesting an invitation (the fixture has open_signups on), its "Check your email" answer, and a confirmation link that did not work.
+    { fx: 'mail', name: 'login-request', path: '/app/?signup=1', anon: true, ready: '#password2',
+      states: [{ name: 'form' }, { name: 'sent', ready: '.login-card h1', act: async page => {
+        await page.fill('#email', 'new-person@example.com'); await page.fill('#password', 'a long enough password'); await page.fill('#password2', 'a long enough password');
+        await page.locator('.login-card button[type="submit"]').click({ timeout: 6000 }); await page.getByRole('heading', { name: 'Check your email' }).waitFor({ timeout: 8000 }); } }] },
+    { fx: 'mail', name: 'login-badlink', path: '/app/verify?code=' + 'x'.repeat(32), anon: true, ready: '.login-card h1' },
     { fx: 'mail', name: 'chat-new', path: '/app/', ready: '.composer',
       states: [{ name: 'default' }, { name: 'long-draft', act: async page => { await page.locator('.composer textarea').fill('A long draft that keeps going. '.repeat(40) + 'https://example.com/' + 'unbroken-segment-'.repeat(30)); await page.waitForTimeout(200); } }] },
     { fx: 'mail', name: 'home', path: '/app/home', ready: '.zone-canvas',

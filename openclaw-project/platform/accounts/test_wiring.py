@@ -244,7 +244,7 @@ class FormResults(TestCase):
         expected = {'chat': [chat.chat_send, chat.chat_cancel, chat.chat_archive, chat.chat_conversations, chat.chat_rename, chat.chat_restore, chat.chat_goal, chat.chat_pause, chat.chat_resume, chat.chat_retry],
                     'requests': [request_views.requests, request_views.cancel], 'connections': [connections.disconnect],
                     'json': [connections.link, telegram.link, files.ticket, billing.checkout, billing.portal],
-                    'login': [views.signout, views.revoke_sessions, views.finish], 'signin': [views.signin], 'pending': [views.recovery]}
+                    'login': [views.signout, views.revoke_sessions], 'password': [views.finish], 'signin': [views.signin], 'pending': [views.recovery]}
         for form, routes in expected.items():
             for route in routes:
                 self.assertIn(f"form='{form}'", src(route).split('def ')[0], route.__name__)

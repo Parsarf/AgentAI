@@ -1,21 +1,22 @@
-/* AgentAI account app — product UI.
-   Brand language matches the public origin: near-black blue surfaces, mint
-   accent, system stack. No webfonts, no scripts, no external assets (CSP:
+/* Lumina's account pages (password reset, activation, billing): the app's own colours
+   (lumina/src/styles/theme.css), copied because these pages load no app code: near-black
+   surfaces, violet accent, system stack. No webfonts, no scripts, no external assets (CSP:
    default-src 'none'; style-src 'self'). */
 
 :root {
   color-scheme: dark;
-  --bg: #0c141d;
-  --panel: #131f2b;
-  --panel-2: #182836;
-  --line: #24374a;
-  --line-soft: #1c2c3c;
-  --ink: #edf2f6;
-  --muted: #9db0c0;
-  --faint: #64798c;
-  --accent: #8bdfcd;
-  --accent-ink: #071219;
-  --accent-dim: rgba(139, 223, 205, .14);
+  --bg: #060608;
+  --panel: #0e0f13;
+  --panel-2: #15161b;
+  --line: #3a3b44;
+  --line-soft: #1f2026;
+  --ink: #f2f2f5;
+  --muted: #a3a5af;
+  --faint: #868995;
+  --accent: #b9abff;
+  --accent-fill: #7455ff;
+  --accent-ink: #ffffff;
+  --accent-dim: rgba(116, 85, 255, .14);
   --amber: #e5c06c;
   --blue: #85b8ee;
   --green: #8fd9b4;
@@ -34,7 +35,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(139, 223, 205, .05), transparent 60%),
+    radial-gradient(1200px 500px at 85% -10%, rgba(116, 85, 255, .06), transparent 60%),
     var(--bg);
   color: var(--ink);
   font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -74,7 +75,7 @@ body {
   text-transform: uppercase;
   color: var(--accent);
   background: var(--accent-dim);
-  border: 1px solid rgba(139, 223, 205, .25);
+  border: 1px solid rgba(116, 85, 255, .45);
   border-radius: 99px;
   padding: .18rem .6rem;
   white-space: nowrap;
@@ -253,7 +254,7 @@ button, .btn {
   font-size: .9rem;
   font-weight: 600;
   color: var(--accent-ink);
-  background: var(--accent);
+  background: var(--accent-fill);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   padding: .5rem 1.1rem;
@@ -370,7 +371,7 @@ input:focus, textarea:focus {
 
 .bubble p { margin: 0; overflow-wrap: anywhere; }
 
-.bubble.customer { margin-left: auto; background: var(--accent-dim); border-color: rgba(139, 223, 205, .28); }
+.bubble.customer { margin-left: auto; background: var(--accent-dim); border-color: rgba(116, 85, 255, .4); }
 
 .bubble.customer .who2 { color: var(--accent); }
 
@@ -413,7 +414,7 @@ input:focus, textarea:focus {
   overflow: hidden;
 }
 
-.meter span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.meter span { display: block; height: 100%; background: var(--accent-fill); border-radius: 99px; }
 
 .meter span.w0 { width: 0; }
 .meter span.w10 { width: 10%; }

@@ -12,7 +12,8 @@ interface Data {
   health: 'ok' | 'degraded' | 'unknown';
   refresh(): Promise<void>;
   signIn(email: string, password: string): Promise<void>;
-  signOut(): Promise<void>;
+  /** Signs out of this browser; with `everywhere`, of every device and browser (this one too). A failed sign-out everywhere throws before anything is cleared. */
+  signOut(everywhere?: boolean): Promise<void>;
 }
 const Ctx = createContext<Data>(null as any);
 
@@ -68,9 +69,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     ++authVersion.current;
     await api('POST', '/auth/login', { email, password }); resetCsrf(); await refresh();
   }, [refresh]);
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (everywhere = false) => {
+    if (everywhere) await api('POST', '/auth/revoke-sessions', {});        // raises every session's epoch and ends this one too, so no logout call follows
     ++authVersion.current;
-    try { await api('POST', '/auth/logout', {}); } finally { resetCsrf(); ++authVersion.current; setStatus('anon'); setApp(null); setChats([]); clearDrafts(); clearArtifactDrafts(); }
+    try { if (!everywhere) await api('POST', '/auth/logout', {}); } finally { resetCsrf(); ++authVersion.current; setStatus('anon'); setApp(null); setChats([]); clearDrafts(); clearArtifactDrafts(); }
   }, []);
 
   const value = useMemo(() => ({ status, app, chats, refreshChats, health, refresh, signIn, signOut }), [status, app, chats, refreshChats, health, refresh, signIn, signOut]);

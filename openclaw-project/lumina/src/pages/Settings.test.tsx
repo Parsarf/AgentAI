@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Settings } from './Settings';
 import { api } from '../lib/api';
 vi.mock('../lib/api', () => ({ api: vi.fn(), ApiError: class extends Error {} }));
-vi.mock('../state/data', () => ({ useData: () => ({ app: { user: { email: 'me@example.com' }, features: { billing_mode: 'open' } }, signOut: vi.fn() }) }));
+const { signOut } = vi.hoisted(() => ({ signOut: vi.fn() }));
+vi.mock('../state/data', () => ({ useData: () => ({ app: { user: { email: 'me@example.com' }, features: { billing_mode: 'open' } }, signOut }) }));
 const setContrast = vi.fn();
 vi.mock('../state/settings', () => ({ useSettings: () => ({ reducedMotion: false, compact: false, contrast: 'system', setReducedMotion: vi.fn(), setCompact: vi.fn(), setContrast }) }));
 vi.mock('./Info', () => ({ Integrations: () => <p>Integrations section</p> }));
@@ -74,5 +75,29 @@ describe('Settings', () => {
     vi.mocked(api).mockResolvedValue({} as any);
     show(); fireEvent.click(screen.getByRole('tab', { name: 'Account' }));
     expect(screen.getByText('me@example.com')).toBeTruthy(); expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  });
+  it('has no Classic view, and signs out everywhere only after asking', async () => {
+    vi.mocked(api).mockResolvedValue({} as any); signOut.mockResolvedValue(undefined);
+    show('/settings/account');
+    expect(screen.queryByText('Classic view')).toBeNull();
+    expect(document.querySelector('a[href="/account/"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(signOut).toHaveBeenLastCalledWith();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    const dialog = screen.getByRole('dialog', { name: 'Sign out everywhere?' });
+    expect(dialog.textContent).toContain('every device and browser, this one included');
+    expect(signOut).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out everywhere' }));
+    await waitFor(() => expect(signOut).toHaveBeenLastCalledWith(true));
+  });
+  it('says so when signing out everywhere fails, and stays signed in', async () => {
+    vi.mocked(api).mockResolvedValue({} as any); signOut.mockRejectedValue(new Error('offline'));
+    show('/settings/account');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out everywhere' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('still signed in everywhere');
   });
 });

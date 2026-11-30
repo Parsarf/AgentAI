@@ -5,7 +5,6 @@ link and callback answer 503 and nothing is created. Disconnect and listing work
 today so a connection can always be revoked. Tokens never appear in responses.
 """
 from django.http import JsonResponse
-from django.shortcuts import render
 from agentai_platform.connectors import ConnectorService, ConnectorError, ConnectorNotConfigured
 from . import wiring
 from .services import rate
@@ -25,15 +24,12 @@ _principal = wiring.principal
 
 
 @endpoint(['GET'])
-def connections(request, page=False):
+def connections(request):
     denied = customer(request)
     if denied:
         return denied
     items = service().overview(_principal(request))
     available = switch_on()
-    if page:
-        return render(request, 'accounts/connections.html', {'items': items, 'nav': True, 'available': available,
-                      'nav_here': 'connections', 'email': request.user.email})
     return JsonResponse({'connections': items, 'provider_writes_enabled': False, 'linking_available': available})
 
 

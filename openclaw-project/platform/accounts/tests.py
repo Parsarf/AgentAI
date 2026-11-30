@@ -117,7 +117,7 @@ class AccountBoundaryTests(TestCase):
         body=urlencode({'code':raw,'password':PASSWORD,'csrfmiddlewaretoken':token})
         response=c.post('/auth/activate',body,content_type='application/x-www-form-urlencoded',secure=True,
                         HTTP_REFERER='https://localhost/account/activate/')
-        self.assertEqual(response.status_code,302);self.assertEqual(response['Location'],'/account/login/')
+        self.assertEqual(response.status_code,200);self.assertContains(response,'Your password is set');self.assertContains(response,'href="/app/"')
         user.refresh_from_db();identity.refresh_from_db()
         self.assertTrue(user.is_active);self.assertTrue(identity.verified)
         self.assertNotIn(raw,self.output.getvalue())
@@ -129,7 +129,7 @@ class AccountBoundaryTests(TestCase):
         data=urlencode({'code':'CANARY_ACTIVATION_CODE','password':PASSWORD,'csrfmiddlewaretoken':token})
         bad=c.post('/auth/activate',data,content_type='application/x-www-form-urlencoded',secure=True,
                    HTTP_REFERER='https://evil.invalid/account/activate/')
-        self.assertEqual(bad.status_code,403);self.assertContains(bad,'Open a fresh form',status_code=403)
+        self.assertEqual(bad.status_code,403);self.assertContains(bad,'Open the page again',status_code=403)
         self.assertContains(bad,'/account/activate/',status_code=403)
         no_cookie=self.new_client().post('/auth/activate',data,content_type='application/x-www-form-urlencoded',
                    secure=True,HTTP_ORIGIN='https://localhost')
@@ -151,13 +151,13 @@ class AccountBoundaryTests(TestCase):
             return c.post('/auth/activate',urlencode({'code':code,'password':password,'csrfmiddlewaretoken':token}),
                    content_type='application/x-www-form-urlencoded',secure=True,HTTP_REFERER='https://localhost/account/activate/')
         invalid=submit('CANARY_WRONG_CODE',PASSWORD)
-        self.assertContains(invalid,'Request a new verification email',status_code=404)
+        self.assertContains(invalid,'Email me a new code',status_code=404)
         self.assertNotIn('CANARY_WRONG_CODE',invalid.content.decode());self.assertNotIn(PASSWORD,invalid.content.decode())
         weak=submit(raw,'short')
         self.assertContains(weak,'Choose a different password',status_code=400)
         self.assertNotIn(raw,weak.content.decode());user.refresh_from_db();self.assertFalse(user.is_active)
         pasted=' '+raw[:20]+' \n'+raw[20:]+'\t'
-        valid=submit(pasted,PASSWORD);self.assertEqual(valid.status_code,302)
+        valid=submit(pasted,PASSWORD);self.assertEqual(valid.status_code,200)
         user.refresh_from_db();self.assertTrue(user.is_active)
         repeated=submit(raw,PASSWORD);self.assertContains(repeated,'already used',status_code=404)
         self.assertNotIn(raw,self.output.getvalue());self.assertNotIn(PASSWORD,self.output.getvalue())
@@ -277,10 +277,21 @@ class AccountBoundaryTests(TestCase):
 
     def test_unsafe_render_and_logs(self):
         c=self.signed();self.users['a'].email='<script>CANARY_BODY</script>';self.users['a'].save(update_fields=['email'])
-        page=c.get('/account/',secure=True).content.decode()
-        self.assertNotIn('<script>',page);self.assertIn('&lt;script&gt;',page)
+        self.assertEqual(c.get('/account/',secure=True)['Location'],'/app/settings/account')      # the old overview, which showed the email, is gone
+        page=c.get('/account/billing/',secure=True).content.decode()
+        self.assertEqual(page.count('<script'),0)
         self.assertNotIn(PASSWORD,self.output.getvalue());self.assertNotIn('CANARY_BODY',self.output.getvalue())
         self.assertNotIn(c.cookies[settings.SESSION_COOKIE_NAME].value,self.output.getvalue())
+
+    def test_the_old_portal_opens_the_app(self):
+        # Experience remodel R1: /account/ and the old portal pages open their place in the app. The sign-in page stays, because the release probe loads it.
+        c=self.signed()
+        for path,target in [('/account/','/app/settings/account'),('/account/chat/','/app/chat'),('/account/requests/','/app/activity'),
+                            ('/account/usage/','/app/settings/usage'),('/account/connections/','/app/settings/access')]:
+            r=c.get(path,secure=True); self.assertEqual((r.status_code,r['Location']),(302,target),path)
+        self.assertEqual(self.new_client().get('/account/',secure=True)['Location'],'/app/')
+        page=self.new_client().get('/account/login/',secure=True)
+        self.assertEqual(page.status_code,200); self.assertContains(page,'Sign in to Lumina'); self.assertContains(page,'href="/account/recover/"')
 
     def test_truthful_readiness_and_form_flow(self):
         c=self.new_client(); page=c.get('/account/login/',secure=True)
@@ -288,8 +299,8 @@ class AccountBoundaryTests(TestCase):
         token=re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"',page.content.decode()).group(1)
         from urllib.parse import urlencode
         r=c.post('/auth/login',urlencode({'email':'a@example.invalid','password':PASSWORD,'csrfmiddlewaretoken':token}),content_type='application/x-www-form-urlencoded',secure=True,HTTP_ORIGIN='https://localhost')
-        self.assertEqual(r.status_code,302);self.assertEqual(r['Location'],'/account/')
-        self.assertIn('pending',c.get('/account/',secure=True).content.decode())
+        self.assertEqual(r.status_code,302);self.assertEqual(r['Location'],'/app/')
+        self.assertEqual(c.get('/account/',secure=True)['Location'],'/app/settings/account')
         ready=c.get('/readyz',secure=True).json();self.assertFalse(ready['customer_ready']);self.assertTrue(ready['identity_ready'])
 
     def test_retention_preserves_new_audit_and_restores_guards(self):

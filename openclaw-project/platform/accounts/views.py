@@ -45,7 +45,7 @@ def assets(request,name='ui.css'):
     response['Cache-Control']='public, max-age=86400'
     return response
 
-FORM_RESULTS=(None,'connections','requests','json','chat','signin','login','pending')
+FORM_RESULTS=(None,'connections','requests','json','chat','signin','login','pending','password')
 def endpoint(methods, fields=(), field_limits=None, structured=False, form=None):
     """Wraps a JSON route: method and input shape, then one mapping from errors to statuses (Limited 429, Denied/NotFound audited 404, bad input 400, database 503).
     `form` is what a classic HTML form post to this route gets back instead of JSON: a redirect to 'connections' | 'requests' | 'login', to the chat page
@@ -79,9 +79,9 @@ def endpoint(methods, fields=(), field_limits=None, structured=False, form=None)
                     if form=='requests': return HttpResponseRedirect('/account/requests/')
                     if form=='json': return response
                     if form=='chat': return HttpResponseRedirect(getattr(request,'form_redirect','/account/chat/'))
-                    if form=='signin': return HttpResponseRedirect('/account/mfa/' if request.user.identity.role=='operator' else '/account/')
+                    if form=='signin': return HttpResponseRedirect('/account/mfa/' if request.user.identity.role=='operator' else '/app/')
                     if form=='login': return HttpResponseRedirect('/account/login/')
-                    return render(request,'accounts/result.html',{'pending':form=='pending'})
+                    return render(request,'accounts/result.html',{'pending':form=='pending','password':form=='password'})
                 return response
             except Limited: return JsonResponse({'error':'rate_limited'},status=429,headers={'Retry-After':'900'})
             except (Denied, NotFound):      # one answer for "not yours" and "does not exist": a route cannot reveal which
@@ -127,14 +127,17 @@ def ready(request):
 @endpoint(['GET'])
 def account_page(request, page='home'):
     if page not in ['home','login','recover','reset','activate','mfa']: raise Denied()
-    if page=='home':
-        denied=customer(request)
-        if denied: return HttpResponseRedirect('/account/login/')
-        with connection.cursor() as c:
-            c.execute('SELECT state FROM deployments WHERE account_id=%s ORDER BY generation DESC LIMIT 1',[request.account_id]); row=c.fetchone()
-        from .telegram import overview_context
-        return render(request,'accounts/home.html',{'email':request.user.email,'deployment_state':row[0] if row else 'not provisioned','nav':True,'nav_here':'home',**overview_context(request)})
+    # The old account portal is gone (experience remodel R1): /account/ opens Settings > Account. /account/login/ stays a working sign-in page that answers 200,
+    # because the release's own probe (deploy/release.py PROBES) and tests/check_account_http.py load it; nothing in the product links to it any more.
+    if page=='home': return HttpResponseRedirect('/app/settings/account' if request.user.is_authenticated else '/app/')
     return render(request,'accounts/form.html',{'page':page})
+
+# The old portal's pages stay as addresses only, each opening its place in the app. Their forms posted to /v1/... routes, which are unchanged.
+PORTAL_MOVED={'chat':'/app/chat','requests':'/app/activity','usage':'/app/settings/usage','connections':'/app/settings/access'}
+
+@endpoint(['GET'])
+def portal_moved(request, page):
+    return HttpResponseRedirect(PORTAL_MOVED[page])
 
 @endpoint(['POST'], ['email','password'], form='signin')
 def signin(request):
@@ -212,7 +215,7 @@ def recovery(request):
         except Denied: pass
     return JsonResponse({'status':'If eligible, account instructions will be sent.'},status=202)
 
-@endpoint(['POST'], ['code','password'], form='login')
+@endpoint(['POST'], ['code','password'], form='password')
 def finish(request,purpose):
     rate('token.ip',request.client_ip,5,900)
     code=''.join(request.input.get('code','').split())

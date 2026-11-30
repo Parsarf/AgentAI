@@ -113,7 +113,10 @@ class PolicyMatchesTheRecord(unittest.TestCase):
 
     def test_the_page_is_self_contained_and_public(self):
         self.assertNotRegex(POLICY, r'<script', 'no scripts')
-        self.assertEqual([u for u in re.findall(r'(?:src|href)="([^"]+)"', POLICY) if not (u.startswith('mailto:') or u == '/')], [], 'no outside resources: the page must load with nothing else')
+        # Mail links, places on this page and pages of this site are links, not resources; anything from another host would be.
+        self.assertEqual([u for u in re.findall(r'(?:src|href)="([^"]+)"', POLICY) if not (u.startswith(('mailto:', '#')) or (u.startswith('/') and not u.startswith('//')))], [],
+                         'no outside resources: the page must load with nothing else')
+        self.assertEqual(re.findall(r'<link[^>]+rel="stylesheet"', POLICY), [], 'no stylesheet from anywhere else')
         self.assertIn('<meta name="viewport"', POLICY)
         self.assertIn('privacy.html', (PLATFORM / 'deploy' / 'vercel' / 'build.mjs').read_text(), 'the Vercel build must publish the page')
         self.assertTrue(FACTS['policy_url'].endswith('/privacy'))

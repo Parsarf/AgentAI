@@ -113,7 +113,3 @@ class TelegramHTTPChecks(TestCase):
                           HTTP_REFERER='https://localhost/account/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Telegram linking is not enabled yet')
-
-    def test_home_overview_renders_telegram_section(self):
-        a = self.signed()
-        self.assertContains(a.get('/account/', secure=True), 'Telegram')
