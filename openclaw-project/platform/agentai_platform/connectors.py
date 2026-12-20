@@ -735,6 +735,8 @@ class ConnectorService:
                 if 'no such table' not in str(error) and 'no such column' not in str(error):
                     raise
         account = principal.account_id
+        for name in ('board_tasks', 'board_milestones'):
+            also(name, f'DELETE FROM {name} WHERE account_id=? AND connection_id=?', (account, connection_id))
         also('grants_removed', 'DELETE FROM connector_grants WHERE account_id=? AND connection_id=?', (account, connection_id))
         also('freshness_removed', 'DELETE FROM connector_freshness WHERE account_id=? AND connection_id=?', (account, connection_id))
         also('automatic_approvals_removed', 'DELETE FROM action_auto_approvals WHERE account_id=? AND connection_id=?', (account, connection_id))

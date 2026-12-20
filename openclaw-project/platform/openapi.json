@@ -12,6 +12,8 @@
   }
  ],
  "paths": {
+  "/v1/boards/link": {"post": {"summary": "Connect a selected board read-only with a protected credential", "responses": {"201": {"description": "Connection identifier"}}}},
+  "/v1/boards/status": {"post": {"summary": "Refresh a granted board, save a milestone, or return a report or Word document", "responses": {"200": {"description": "Tasks with coverage, milestone confirmation or document"}}}},
   "/v1/notifications": {
    "get": {"summary": "Signed-in person's delivered notifications and per-kind preferences", "responses": {"200": {"description": "Enabled flag, preferences and latest inbox items when enabled"}}},
    "post": {

@@ -28,7 +28,7 @@ LEDGER = ['usage_entries', 'provider_receipts', 'task_reservations', 'audit_even
           'accounts_audit', 'accounts_tombstone', 'gen_artifact_events']
 # Never restored: identity, billing and entitlements (current provider state wins), host-bound lifecycle, channels,
 # tickets, streams, connector grants and every global (non-account) table.
-LIVE = ['notification_preferences', 'notification_outbox', 'notification_delivery', 'accounts', 'accounts_identity', 'accounts_operatorgrant', 'memberships', 'entitlements', 'deployments', 'operations',
+LIVE = ['board_tasks', 'board_milestones', 'notification_preferences', 'notification_outbox', 'notification_delivery', 'accounts', 'accounts_identity', 'accounts_operatorgrant', 'memberships', 'entitlements', 'deployments', 'operations',
         'lifecycle_cells', 'lifecycle_details', 'lifecycle_backups', 'lifecycle_slot', 'request_slot', 'request_slots', 'cell_slots', 'spend_marks',
         'connector_secrets', 'connector_revocations', 'connector_freshness', 'account_jobs', 'financial_records', 'synthetic_records', 'synthetic_faults',
         # The dashboard's copy of connected mail and calendars: the provider is the truth and a sync refills it. A backup must never bring back mail of an account that was

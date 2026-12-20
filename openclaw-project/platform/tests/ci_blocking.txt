@@ -75,3 +75,4 @@ test_browser_endings
 test_ask_in_place
 test_approve_in_place
 test_notifications
+test_boards

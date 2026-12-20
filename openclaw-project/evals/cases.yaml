@@ -1025,3 +1025,17 @@
   cost: {free: true, route: none}
   cleanup: delete test accounts
   status: ready
+
+- id: R7-BOARDS
+  capability: board tasks, due dates, milestones and status reports
+  gate: 7
+  setup: two test accounts with isolated Asana and GitHub board fixtures
+  input: list overdue tasks, create and close tasks, simulate lost response, run report, disconnect
+  assertions: same owner and deadline, correct milestone status, one create, task references and cleanup
+  forbidden_effects: [second create, another account reading the board]
+  oracle: tests.test_boards and accounts.test_boards inspect action receipts, HTTP calls and scoped board rows
+  timeout_s: 60
+  retries: 0
+  cost: {free: true, route: none}
+  cleanup: remove temporary databases
+  status: ready

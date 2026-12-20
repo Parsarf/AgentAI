@@ -82,6 +82,7 @@ RULES: tuple[Rule, ...] = (
          note='A change that is still waiting for you, or still being carried out, is never removed by this.'),
     Rule('schedules', 'Schedules, watchers and long jobs', None, 'until you delete them or your account', 'customer',
          ('schedules', 'watchers', 'watcher_notifications', 'objectives', 'objective_checkpoints', 'objective_children'), change='Delete a schedule, or cancel a job, in the app.'),
+    Rule('boards', 'Board tasks, due dates and milestones', None, 'until you disconnect or delete your account', 'customer', ('board_tasks', 'board_milestones')),
     Rule('notification_preferences', 'Your notification choices', None, 'until changed or your account is deleted', 'customer', ('notification_preferences',)),
     Rule('notifications', 'Reminders and delivery records', 30, 'from creation', 'sweeper', ('notification_outbox', 'notification_delivery')),
     Rule('schedule_runs', 'The daily record of what each schedule did', 180, 'from the day of the run', 'sweeper', ('schedule_runs',)),

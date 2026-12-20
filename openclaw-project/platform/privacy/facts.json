@@ -102,6 +102,7 @@
   },
   "hosts": [
    "accounts.google.com",
+   "api.github.com",
    "api.stripe.com",
    "api.telegram.org",
    "api.typesafe.ai",
@@ -123,8 +124,8 @@
    "www.googleapis.com"
   ],
   "owner_only_ultrafast": true,
-  "schema_sha256": "848922b9443c1a283dfcbb6443aa7fae16a2c59232672d2cd04eaa7aaa9c7a3e",
-  "schema_columns": 1192,
+  "schema_sha256": "babc02acc85db1c9417a0b8cbfc248e3e6bb8ae908f55b1be65b10fbb5478a99",
+  "schema_columns": 1207,
   "assistant": {
    "search_provider": "brave",
    "plugins": [
@@ -152,6 +153,12 @@
    "customer_data": true,
    "in_policy": "Google"
   },
+  "api.github.com": {
+   "who": "GitHub",
+   "why": "Read selected issues and send approved changes to a selected repository",
+   "customer_data": true,
+   "in_policy": "GitHub"
+  },
   "api.stripe.com": {
    "who": "Stripe",
    "why": "payments; not in use while access is free",
@@ -172,7 +179,7 @@
   },
   "app.asana.com": {
    "who": "Asana",
-   "why": "OAuth discovery, sign-in and token exchange for the optional customer-selected Asana MCP connection",
+   "why": "OAuth discovery, sign-in and token exchange for the optional customer-selected Asana MCP connection, board reads and approved task changes",
    "customer_data": true,
    "in_policy": "Asana"
   },
@@ -526,6 +533,11 @@
    "date": "2026-12-19",
    "by": "Codex, Phase 7, wording approved by owner",
    "note": "0057 adds notification preferences, reminders and delivery attempts. Preferences last until changed or deleted with the account. Delivery records and reminders expire after 30 days. Opt-in mail uses the existing email provider and excludes item bodies."
+  },
+  {
+   "date": "2026-12-19",
+   "by": "Codex, Phase 7, approved by owner",
+   "note": "0058 adds project task snapshots, due date history and milestones. Delete on disconnect and account deletion. Approved board and automation wording added."
   }
  ],
  "assistant_recipients": {

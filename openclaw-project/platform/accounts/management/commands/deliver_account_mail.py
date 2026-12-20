@@ -39,3 +39,5 @@ class Command(BaseCommand):
         self.stdout.write('Bounded mail batch finished; crashed running jobs require reconciliation, never automatic retry')
         from accounts.notifications import deliver_pending
         deliver_pending()
+        from accounts.boards import refresh_due
+        refresh_due(int(timezone.now().timestamp()))

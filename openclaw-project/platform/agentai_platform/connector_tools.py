@@ -140,7 +140,9 @@ class ConnectorTools:
                 with self.store.connect() as con:
                     scope = self.connectors.scope(con, principal.account_id, item['connection_id'])
                 out.append({'connection': item['connection_id'], 'service': described['label'], 'may_reach': [{'resource_kind': k, 'resource_id': i, 'access': acc} for k, i, acc in scope],
-                            'says': self.connectors.describe_scope(scope), 'kinds_of_change': described['write_kinds'] if self._writes_on(principal.account_id) else []})
+                            'says': self.connectors.describe_scope(scope), **({'task_fields': 'task.create: board, title, description, optional owner (Asana gid or GitHub login), due (YYYY-MM-DD), commitment (id). task.close: board and id.'}
+                               if 'board' in described['resource_kinds'] else {}),
+                            'kinds_of_change': described['write_kinds'] if self._writes_on(principal.account_id) else []})
             return self._out({'connections': out, 'note': 'Only what the customer chose can be reached. A change is always prepared for their approval, never made directly.'}), False
         items, page = self.client.list(principal, a['connection'], a.get('resource_kind', ''), a.get('resource_id', ''), continuation=a.get('continuation'))
         return self._result(principal, a['connection'], items, page), False
