@@ -57,6 +57,7 @@ ROUTES = {
     'v1/browse/<str:request_id>/resume': 'task.control', 'v1/browse/<str:request_id>/answer': 'task.control',
     'v1/location': 'task.read', 'v1/location/<str:location_id>': 'task.control',
     # -- the person's own settings -----------------------------------------------------------------------------------------------------------
+    'v1/notifications': {R: 'account.read', W: 'notifications.manage'},
     'v1/spending-limits': {R: 'usage.read', W: 'spending.manage'},
     'v1/saved': 'memory.read', 'v1/saved/<str:field>/forget': 'memory.write',
     'v1/vault': 'vault.manage', 'v1/vault/add': 'vault.manage', 'v1/vault/<str:item_id>/delete': 'vault.manage',
