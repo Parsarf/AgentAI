@@ -37,3 +37,5 @@ class Command(BaseCommand):
                 job.state='completed' if sent else 'uncertain'; job.save(update_fields=['state'])
                 audit('mail-worker',identity.account_id,job.pk,'mail.claim',job.state,request)
         self.stdout.write('Bounded mail batch finished; crashed running jobs require reconciliation, never automatic retry')
+        from accounts.notifications import deliver_pending
+        deliver_pending()

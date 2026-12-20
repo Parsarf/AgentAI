@@ -12,6 +12,20 @@
   }
  ],
  "paths": {
+  "/v1/notifications": {
+   "get": {"summary": "Signed-in person's delivered notifications and per-kind preferences", "responses": {"200": {"description": "Enabled flag, preferences and latest inbox items when enabled"}}},
+   "post": {
+    "summary": "Replace preferences for one notification kind",
+    "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["kind", "settings"], "properties": {
+     "kind": {"type": "string"}, "settings": {"type": "object", "required": ["channels", "cadence", "quiet", "zone", "urgent"], "properties": {
+      "channels": {"type": "array", "items": {"enum": ["in_app", "email"]}}, "cadence": {"enum": ["immediate", "hourly", "daily"]},
+      "quiet": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 0, "maximum": 1439}, "minItems": 2, "maxItems": 2},
+      "zone": {"type": "string"}, "urgent": {"type": "boolean"}
+     }}
+    }}}}},
+    "responses": {"200": {"description": "Updated preferences and inbox"}, "400": {"description": "Invalid settings"}}
+   }
+  },
   "/healthz": {
    "get": {
     "summary": "Private process liveness",

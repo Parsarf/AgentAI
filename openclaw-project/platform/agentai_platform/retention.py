@@ -82,6 +82,8 @@ RULES: tuple[Rule, ...] = (
          note='A change that is still waiting for you, or still being carried out, is never removed by this.'),
     Rule('schedules', 'Schedules, watchers and long jobs', None, 'until you delete them or your account', 'customer',
          ('schedules', 'watchers', 'watcher_notifications', 'objectives', 'objective_checkpoints', 'objective_children'), change='Delete a schedule, or cancel a job, in the app.'),
+    Rule('notification_preferences', 'Your notification choices', None, 'until changed or your account is deleted', 'customer', ('notification_preferences',)),
+    Rule('notifications', 'Reminders and delivery records', 30, 'from creation', 'sweeper', ('notification_outbox', 'notification_delivery')),
     Rule('schedule_runs', 'The daily record of what each schedule did', 180, 'from the day of the run', 'sweeper', ('schedule_runs',)),
     Rule('vault', 'Saved logins and cards, and your own model key', None, 'until you remove them or delete your account', 'customer', ('vault_items',), change='Remove them in Settings.'),
     Rule('receipts', 'Usage and billing records', None, 'kept while your account exists; what accounting rules require is kept after it', 'customer',
@@ -159,6 +161,7 @@ def sweep(store, *, now=None, storage=None) -> dict:
     from .lifecycle.coordinator import Coordinator
     with Coordinator(store).transaction() as con:      # one transaction, on whichever connection this process uses (the web app's own, or a worker's)
         if True:
+            done['notifications'] = con.execute('DELETE FROM notification_outbox WHERE created_epoch<?', (epoch(BY_KEY['notifications'].days),)).rowcount
             days = BY_KEY['events'].days
             done['events'] = con.execute('DELETE FROM events WHERE created_at<?', (iso(days),)).rowcount
             done['download_tickets'] = con.execute('DELETE FROM download_tickets WHERE expires_epoch<?', (epoch(BY_KEY['download_tickets'].days),)).rowcount

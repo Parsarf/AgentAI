@@ -21,6 +21,7 @@ MANAGERS = frozenset({_O, _A})
 
 TABLE: dict[str, frozenset] = {
     # reading one's own account
+    'notifications.manage': ALL_ROLES,  # Only the current member's own delivery settings.
     'account.read': ALL_ROLES,             # who am I, the app shell, presence, settings pages
     'conversation.read': ALL_ROLES,
     'task.read': ALL_ROLES,                # the timeline, the work picture, receipts of tasks

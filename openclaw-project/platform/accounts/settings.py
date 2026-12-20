@@ -177,3 +177,5 @@ GOOGLE_CLIENT_ID = os.environ.get('AGENTAI_GOOGLE_CLIENT_ID') or os.environ.get(
 GOOGLE_CLIENT_SECRET = os.environ.get('AGENTAI_GOOGLE_CLIENT_SECRET') or os.environ.get('GOOGLE_CLIENT_SECRET', '')
 ASANA_MCP_CLIENT_ID = os.environ.get('ASANA_MCP_CLIENT_ID', '')
 ASANA_MCP_CLIENT_SECRET = os.environ.get('ASANA_MCP_CLIENT_SECRET', '')
+
+NOTIFICATIONS_FILE = os.environ.get('AGENTAI_NOTIFICATIONS_FILE', str(STATE_DIR / 'notifications.json'))

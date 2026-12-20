@@ -74,3 +74,4 @@ test_tool_faults
 test_browser_endings
 test_ask_in_place
 test_approve_in_place
+test_notifications

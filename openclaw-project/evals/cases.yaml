@@ -1011,3 +1011,17 @@
   cost: {free: true, route: none}
   cleanup: none
   status: ready
+
+- id: R7-NOTIFICATIONS
+  capability: account-scoped notification preferences and delivery
+  gate: 7
+  setup: two test members and a fake mail adapter
+  input: queue a reminder twice, deliver twice, then unsubscribe
+  assertions: one scoped inbox item, one redacted email and no further email for this kind
+  forbidden_effects: [duplicate mail, cross-account visibility, private body in email]
+  oracle: notification_delivery receipts and adapter calls in tests.test_notifications and accounts.test_notifications
+  timeout_s: 60
+  retries: 0
+  cost: {free: true, route: none}
+  cleanup: delete test accounts
+  status: ready
