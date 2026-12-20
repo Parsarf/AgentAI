@@ -1,5 +1,11 @@
 # Roadmap Phase 6 - controlled communication and scheduling
 
+## Recheck 2026-12-19 · gate 8 still open
+
+The deployed revision and local origin/main matched at `2b91dd2`. App, request worker and hub sync were active. The read-only connection count showed two Google connections requiring reconnection and one connected Microsoft account with all three write grants. Reconnect Google and verify both personal and work Microsoft test accounts before the mixed-provider proof. Keep Microsoft's proving restrictions in place. No live writes attempted.
+
+Local regression run at this revision passed 183 tests across test_actions, test_calendar_writes, test_google_hub, test_hub, test_ics_feed, test_mail_writes, test_meetings, test_microsoft_hub and test_schedule_engine. This does not verify live OAuth or provider writes.
+
 **Status (2026-11-21): BUILT; GOOGLE PROVEN LIVE AND ON FOR EVERY ACCOUNT; MICROSOFT CONFIGURED, ITS LIVE TEST WAITS FOR THE OWNER'S TEST ACCOUNTS.** Every feature of the phase is built and
 tested. On Google every kind of change passed the write cycle on the real accounts (`deploy/phase6_live.py`, 17 of 17, server `13e952f`), the privacy policy describing
 them was approved and published (PR #81), and they are on for every account (`mail_calendar_writes` on, nothing left in `HubCaps.proving`). The Outlook adapter (#D8) is

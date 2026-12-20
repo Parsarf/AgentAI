@@ -98,6 +98,7 @@ class PushGateway:
         watch = sqlite3.connect(Path(self.store.path).absolute().as_uri() + '?mode=rw', uri=True, timeout=2, isolation_level=None, check_same_thread=False)
         seen, checked, beat = object(), 0.0, self.monotonic()
         draft_seq, sent = 0, {'item': None, 'len': 0, 'done': True}
+        last_notification = None
         focus_phase = None
         try:
             yield sse('hello', {'window': self.window, 'draft': self.draft is not None})
@@ -112,6 +113,12 @@ class PushGateway:
                     seen, checked = version, self.monotonic()
                     try:
                         listing = self.reader.listing(principal)
+                        notice = watch.execute("""SELECT batch FROM notification_delivery WHERE account_id=? AND actor_id=?
+                            AND channel='in_app' AND state='delivered' ORDER BY rowid DESC LIMIT 1""",
+                            (principal.account_id, principal.actor_id)).fetchone()
+                        if notice and notice != last_notification:
+                            last_notification = notice
+                            yield sse('notifications', {'refresh': True})
                         detail = self.reader.detail(principal, focus, after=after) if focus else None
                     except NotFound:
                         if focus:                                  # the focused task is not this account's (or is gone): keep the list, drop the focus

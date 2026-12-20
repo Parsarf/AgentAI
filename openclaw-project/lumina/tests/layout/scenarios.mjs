@@ -11,7 +11,7 @@ const firstTask = async (base, conversation) => {
 
 export function scenarios() {
   const frameStress = ['thread', 'list', 'calendar', 'files', 'settings', 'dashboard', 'table'].map(kind => ({ fx: 'mail', name: `frame-stress-${kind}`, path: `/app/frame-stress/${kind}` }));
-  const settings = ['general', 'assistant', 'access', 'integrations', 'usage', 'account'].map(s => ({ fx: 'mail', name: `settings-${s}`, path: `/app/settings/${s}`, ready: '.set-card, .panel' }));
+  const settings = ['general', 'assistant', 'access', 'integrations', 'usage', 'account', 'notifications'].map(s => ({ fx: 'mail', name: `settings-${s}`, path: `/app/settings/${s}`, ready: '.set-card, .panel' }));
   const workChats = ['unconfirmed', 'verified', 'failed', 'plain', 'permission', 'handoff', 'stopped'].map(c => ({ fx: 'work', name: `task-chat-${c}`, path: `/app/chat/${c}`, ready: '.composer' }));
   return [
     // The whole application on the real server code (tests/preview_mail.py).

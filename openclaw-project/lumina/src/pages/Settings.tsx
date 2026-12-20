@@ -12,6 +12,7 @@ import { STYLES, STYLE_INFO, useAnswerStyle } from '../lib/answerStyle';
 import Credits from '../components/Credits';
 import YourBrowser from '../components/YourBrowser';
 import OwnModel from '../components/OwnModel';
+import Notifications from '../components/Notifications';
 import MemoryNotes from '../components/MemoryNotes';
 import SpendingLimits from '../components/SpendingLimits';
 import AccessPage from '../components/AccessPage';
@@ -19,7 +20,7 @@ import DataControls from '../components/DataControls';
 import Organization from '../components/Organization';
 import '../components/settings.css';
 
-const TABS = [{ id: 'general', label: 'General' }, { id: 'assistant', label: 'Assistant' }, { id: 'access', label: 'Access' }, { id: 'integrations', label: 'Integrations' }, { id: 'usage', label: 'Usage' }, { id: 'account', label: 'Account' }] as const;
+const TABS = [{ id: 'general', label: 'General' }, { id: 'assistant', label: 'Assistant' }, { id: 'access', label: 'Access' }, { id: 'integrations', label: 'Integrations' }, { id: 'usage', label: 'Usage' }, { id: 'account', label: 'Account' }, { id: 'notifications', label: 'Notifications' }] as const;
 /** Older names of sections (links in mail, the command bar), mapped to where they live now. */
 const ALIASES: Record<string, Tab> = { appearance: 'general', memory: 'assistant', model: 'assistant', browser: 'assistant', data: 'account' };
 type Tab = (typeof TABS)[number]['id'];
@@ -47,24 +48,26 @@ function UsageCard() {
 
 export function Settings() {
   const { app, signOut } = useData(); const s = useSettings(); const [style, setStyle] = useAnswerStyle(); const frame = useFrame();
+  const tabs = TABS.filter(t => t.id !== 'notifications' || app?.features.notifications);
   const { section } = useParams(); const nav = useNavigate(); const list = useRef<HTMLDivElement>(null);
   // A link elsewhere opens a section directly: /settings/access (the older ?tab=access still works).
   const legacy = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
   const asked = section ?? legacy ?? 'general';
-  const tab: Tab = TABS.some(t => t.id === asked) ? asked as Tab : ALIASES[asked] ?? 'general';
-  useSelection({ looking: { kind: 'page', page: 'settings' }, words: `Settings, ${TABS.find(t => t.id === tab)!.label}`, actions: [] });
+  const tab: Tab = tabs.some(t => t.id === asked) ? asked as Tab : ALIASES[asked] ?? 'general';
+  useSelection({ looking: { kind: 'page', page: 'settings' }, words: `Settings, ${tabs.find(t => t.id === tab)!.label}`, actions: [] });
   const choose = (next: Tab) => { void nav(`/settings/${next}`); if (frame?.sheet === 'context') frame.setSheet(null); };
   const move = (e: React.KeyboardEvent, i: number) => {
     const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight', back = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
-    const next = forward ? (i + 1) % TABS.length : back ? (i + TABS.length - 1) % TABS.length : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1;
-    if (next < 0) return; e.preventDefault(); choose(TABS[next].id); window.setTimeout(() => list.current?.querySelectorAll<HTMLElement>('[role=tab]')[next]?.focus(), 0);
+    const next = forward ? (i + 1) % tabs.length : back ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+    if (next < 0) return; e.preventDefault(); choose(tabs[next].id); window.setTimeout(() => list.current?.querySelectorAll<HTMLElement>('[role=tab]')[next]?.focus(), 0);
   };
   if (section && section !== tab) return <Navigate to={`/settings/${tab}`} replace />;
-  const sections = <div className="set-sections" role="tablist" aria-label="Settings sections" aria-orientation="vertical" ref={list}>{TABS.map((t, i) =>
+  const sections = <div className="set-sections" role="tablist" aria-label="Settings sections" aria-orientation="vertical" ref={list}>{tabs.map((t, i) =>
     <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} className="files-folder" onClick={() => choose(t.id)} onKeyDown={e => move(e, i)}>{t.label}</button>)}</div>;
   return (
-    <Workspace title={TABS.find(t => t.id === tab)!.label} context={sections} contextLabel="Settings" className="settings-page">
+    <Workspace title={tabs.find(t => t.id === tab)!.label} context={sections} contextLabel="Settings" className="settings-page">
       <div className="set-panel center" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'notifications' && <Notifications />}
         {tab === 'general' && <>
           <section className="panel card set-card" aria-labelledby="look-h"><h2 id="look-h">Look and feel</h2>
             <div className="toggle-list"><Toggle label="Reduce motion" hint="Stops the planet and animations" checked={s.reducedMotion} onChange={s.setReducedMotion} />

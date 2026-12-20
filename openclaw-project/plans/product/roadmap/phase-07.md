@@ -1,8 +1,14 @@
 # Roadmap Phase 7 - tasks, automation and notifications
 
-**Status (2026-11-20): READY, NOT STARTED.** Nothing of Phase 7 is built yet. This file holds the starting point checked on the live stack, the audit (one line per
-feature), the build order and the owner's questions, so that the run of `phases-06-07.md` can start building once the questions are answered. The prompt's rules
-apply unchanged: one batch of questions, then build, merge, deploy, and pass the one-week soak on the live stack.
+## Owner decisions · 2026-12-19
+
+Start Phase 7 now. Keep Microsoft push dependent on Phase 6 gate 8. Use in-app and opt-in email first, Google Pub/Sub for Gmail, Asana and private GitHub Issues for boards. Use at most $10 of the existing $25 proof budget for Phase 7. Roll out across accounts only after the respective live proof and approved policy publication. Owner waived long-running live tests. Exercise each workflow incrementally, including simulated clock changes, restart and replay. Record actual live coverage separately. This supersedes all one-week soak instructions below.
+
+## Implementation checkpoint · 2026-12-19
+
+#80–81 in development behind `customer_notifications`. Migration 0057 stores per-person preferences and one outbox with per-channel receipts. The existing mail timer collects waiting approvals and failed scheduled tasks. The settings screen supports immediate delivery, digests, quiet hours, urgency and opt-in email. A notification refresh event reuses the work stream. The approved notification paragraph is in the policy change. Restore keeps live delivery state to avoid replay.
+
+Local evidence includes the signed-in two-account API test, unsubscribe and uncertain-delivery cases, the production web build, 702 web tests, 22 notification layout checks, desktop and mobile settings visual checks, and a browser save/reload of quiet hours. No real mail was sent. Next verify the switch on a disposable account and connect additional producers as their workflows land. Original audit below describes the baseline only.
 
 ## Starting point (checked on the live stack, 2026-11-20)
 
@@ -56,7 +62,7 @@ apply unchanged: one batch of questions, then build, merge, deploy, and pass the
 5. #82: follow-ups (one PR).
 
 Then the exit gate: a **one-week soak** on two accounts (two schedules, a page watcher, a webhook trigger, a follow-up, quiet hours). The phase cannot pass sooner
-than seven days after its last part is live. New migrations start at `0055`; the ingress needs a unit file and a Caddy route (`/v1/hooks/`).
+than seven days after its last part is live. The ingress needs a unit file and a Caddy route (`/v1/hooks/`).
 
 ## Defaults I will take (not questions)
 

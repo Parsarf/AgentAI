@@ -202,6 +202,7 @@ export class WorkClient {
     const hello = this.later(() => { if (!greeted) failed(); }, HELLO_MS);
     const on = (type: string, fn: (data: any) => void) => source.addEventListener(type, e => { if (!mine()) return; let data: unknown; try { data = JSON.parse(e.data); } catch { return; } fn(data); });
     on('hello', () => { greeted = true; this.fails = 0; this.d.clearTimeout(hello); this.timers.delete(hello); this.set({ mode: 'stream' }); });
+    on('notifications', () => window.dispatchEvent(new Event('lumina-notifications')));
     on('list', (listing: Listing) => this.applyList(listing));
     on('task', (detail: Detail) => this.applyDetail(detail));
     on('draft', frame => this.applyDraftFrame(frame));

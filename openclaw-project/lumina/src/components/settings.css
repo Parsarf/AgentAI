@@ -47,3 +47,7 @@
 .org-groups { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 /* The credits carry whole URLs as link text: they break anywhere rather than widen the card (320 px). */
 .credits-text { overflow-wrap: anywhere; }
+
+.w-compact .notification-settings .switch { width: 54px; height: 44px; }
+.w-compact .notification-settings .switch i { top: 12px; left: 7px; }
+.w-compact .notification-settings .switch.on i { transform: translateX(20px); }
