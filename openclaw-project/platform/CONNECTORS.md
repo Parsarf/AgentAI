@@ -229,3 +229,9 @@ The web app and the tools read these values; a control appears only where its ca
 hub interface and its pure conversion functions with a fixture per case (a plain message, a long thread, HTML only, inline images, an invitation, all-day, a recurring
 series with a moved and a cancelled occurrence, an event across a daylight-saving change), and its sign-in entry in `accounts/wiring.py` `sign_in_providers()`.
 Nothing else changes.
+
+## Project boards
+
+One connection per Asana project ID or GitHub owner/repository. Link in Settings → Integrations. The server probes the narrow list operation first. The credential is encrypted by connector custody. Linking starts read-only. Access controls the board grant separately. Test with a disposable project, never a production issue queue. Never paste a token into chat.
+
+The adapter uses [Asana project tasks](https://developers.asana.com/reference/gettasksforproject) and [GitHub Issues](https://docs.github.com/en/rest/issues/issues). Recheck the [Asana MCP catalog](https://developers.asana.com/docs/using-asanas-mcp-server) at connection time before replacing either adapter. Remote tool approval and membership semantics must match the action pipeline. An uncertain create stays uncertain when the provider cannot prove absence. Reconcile it with the provider before taking further action.

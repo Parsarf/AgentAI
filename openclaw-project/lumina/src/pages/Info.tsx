@@ -7,6 +7,8 @@ import ServiceIcon from '../components/ServiceIcon';
 
 const BUILT_IN = [{ key: 'gmail', label: 'Gmail', match: /gmail|mail/i }, { key: 'calendar', label: 'Calendar', match: /calendar/i }, { key: 'drive', label: 'Drive', match: /drive/i }, { key: 'github', label: 'GitHub', match: /github/i }] as const;
 
+import Boards from '../components/Boards';
+
 export function Integrations() {
   const { app } = useData();
   const [items, setItems] = useState<any[] | null>(null);
@@ -20,6 +22,7 @@ export function Integrations() {
     <div className="integrations">
       <header className="page-head"><div><p>Connect the tools you use with Lumina.</p></div>
         {mcp && <button className="btn primary" onClick={() => setAdding(true)}>Choose a service</button>}</header>
+      {app?.features.boards && <Boards />}
       {mcp && <div className="sec"><McpConnections adding={adding} onAdding={setAdding} /></div>}
       <section className="sec" aria-labelledby="builtin-h"><div className="sec-head"><h2 id="builtin-h">Built-in integrations</h2></div>
         <div className="tiles">{BUILT_IN.map(b => { const c = stateOf(b.match); const on = c?.state === 'connected';

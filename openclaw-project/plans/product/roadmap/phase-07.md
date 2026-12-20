@@ -1,5 +1,11 @@
 # Roadmap Phase 7 - tasks, automation and notifications
 
+## 2026-12-20 · Board work and notification deployment
+
+Notification PR #109 deployed as `3ad3b5b`, verified the production migration and public policy. The switch is off. Board adapters use the connector contract and sealed credentials. Direct APIs support constrained project traversal, explicit membership checks, pagination and receipt read-back. The generic MCP wrapper cannot map the provider-specific filters and action preview contract by itself. Keep live tests of MCP schema discovery, board writes and grant revocation separate from the local HTTP fixtures.
+
+Local tests cover both board shapes, project isolation, report changes, milestone aggregation, disconnect cleanup and ambiguous create responses. Deadline history identifies the sync observation time. Where the provider gives no editor, it reports unknown. GitHub Issues has no general due date field in the issue creation contract used here. A dated line in the issue body carries the requested date. No subscription or token was provisioned by these tests.
+
 ## Owner decisions · 2026-12-19
 
 Start Phase 7 now. Keep Microsoft push dependent on Phase 6 gate 8. Use in-app and opt-in email first, Google Pub/Sub for Gmail, Asana and private GitHub Issues for boards. Use at most $10 of the existing $25 proof budget for Phase 7. Roll out across accounts only after the respective live proof and approved policy publication. Owner waived long-running live tests. Exercise each workflow incrementally, including simulated clock changes, restart and replay. Record actual live coverage separately. This supersedes all one-week soak instructions below.

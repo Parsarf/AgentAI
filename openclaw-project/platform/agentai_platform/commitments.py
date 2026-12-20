@@ -82,7 +82,17 @@ class CommitmentService:
             if person:
                 where.append('instr(lower(owner),?)>0'); args.append(str(person).lower()[:200])
             rows = con.execute(f"SELECT * FROM commitments WHERE {' AND '.join(where)} ORDER BY state!='proposed', due_epoch IS NULL, due_epoch, created_epoch DESC LIMIT 500", args).fetchall()
+            links = {}
+            for link in con.execute("""SELECT t.commitment_id,t.id,t.connection_id FROM board_tasks t
+                JOIN connector_grants g ON g.account_id=t.account_id AND g.connection_id=t.connection_id AND g.resource_id=t.board
+                JOIN connector_connections c ON c.account_id=t.account_id AND c.id=t.connection_id
+                WHERE t.account_id=? AND t.commitment_id IS NOT NULL AND g.resource_kind='board' AND c.state='connected'""",
+                (principal.account_id,)).fetchall():
+                links.setdefault(link[0], []).append(dict(id=link[1], connection=link[2]))
         items = [self.public(r) for r in rows]
+        for item in items:
+            if item['id'] in links:
+                item['board_tasks'] = links[item['id']]
         return {'items': items, 'counts': {s: sum(1 for i in items if i['state'] == s) for s in STATES}}
 
     def record(self, principal: Principal, *, what, owner='', due_on=None, zone='UTC', source_kind='customer', source=None, kind='commitment', by='customer', request_id=None) -> dict:

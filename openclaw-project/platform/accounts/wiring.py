@@ -90,6 +90,10 @@ def connector_registry(db=None):
     ics_feed.register(registry)                              # calendar feeds by address (#D9): no sign-in app, nothing to configure
     for provider in sign_in_providers().values():           # mail and calendar providers whose sign-in app is configured on this host
         provider['register'](registry)
+    if switch_on('customer_boards'):
+        from agentai_platform import boards
+        boards.register(registry)
+        registry.board_enabled = boards_on
     return registry
 
 
@@ -176,6 +180,9 @@ def connectors_on(account_id):
 def writes_on(account_id, service=None):
     """May changes be sent through this account's connection to `service`? Mail and calendar providers (the dashboard's, roadmap Phase 6) have their own owner switch,
     `mail_calendar_writes`, on top of the dashboard's; every other connected service has `connector_writes`. Without a service: whether any change at all is possible."""
+    from agentai_platform.boards import PROVIDERS
+    if service in PROVIDERS:
+        return boards_on(account_id) and switch_on('connector_writes')
     if service is not None and _hub_provider(service):
         return switch_on('mail_calendar_writes') and hub_on(account_id)
     if service is None:
@@ -794,3 +801,8 @@ def memory_service(db=None):
         return ltm.LongTermMemory(db or store(), ltm.HindsightClient(settings.HINDSIGHT_URL, key), secret.encode(), enabled=memory_on)
     except (ValueError, OSError):
         return None
+
+
+def boards_on(account):
+    from agentai_platform.rollout import enabled
+    return switch_on('customer_boards') and enabled(settings.BOARDS_FILE, 'customer_boards', account)

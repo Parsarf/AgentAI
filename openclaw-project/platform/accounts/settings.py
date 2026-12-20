@@ -179,3 +179,4 @@ ASANA_MCP_CLIENT_ID = os.environ.get('ASANA_MCP_CLIENT_ID', '')
 ASANA_MCP_CLIENT_SECRET = os.environ.get('ASANA_MCP_CLIENT_SECRET', '')
 
 NOTIFICATIONS_FILE = os.environ.get('AGENTAI_NOTIFICATIONS_FILE', str(STATE_DIR / 'notifications.json'))
+BOARDS_FILE = os.environ.get('AGENTAI_BOARDS_FILE', str(STATE_DIR / 'boards.json'))

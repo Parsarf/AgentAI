@@ -53,6 +53,8 @@ EXPORT = (
     ('files/folders.json', 'The folders you made', 'file_folders'), ('files/places.json', 'Which folder each file is in, and the names you gave them', 'file_places'),
     ('memory/project_memory.json', 'Project memory', 'memory_entries'), ('memory/long_term_memory.json', 'Long-term memory notes', 'longterm_memories'),
     ('memory/saved_choices.json', 'Saved choices', 'saved_choices'), ('memory/skills.json', 'Skills', 'skills'), ('memory/skill_versions.json', 'Versions of skills', 'skill_versions'),
+    ('automation/tasks.json', 'Board tasks and deadlines', 'board_tasks'),
+    ('automation/milestones.json', 'Board milestones', 'board_milestones'),
     ('automation/preferences.json', 'Notification preferences', 'notification_preferences'),
     ('automation/notifications.json', 'Notifications', 'notification_outbox'),
     ('automation/delivery.json', 'Delivery records', 'notification_delivery'),

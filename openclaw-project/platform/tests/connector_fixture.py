@@ -37,6 +37,8 @@ class ConnectorBase(unittest.TestCase):
         key = Keyring.generate().split(':', 1)
         self.custody = SealedCustody(self.store, Keyring({key[0]: __import__('base64').urlsafe_b64decode(key[1] + '=' * (-len(key[1]) % 4))}, key[0]), clock=clock)
         self.registry = synthetic_connector.register(Registry(), self.store, clock)
+        if hasattr(self, "register_connectors"):
+            self.register_connectors(self.registry)
         self.notices = []
         self.connectors = ConnectorService(self.store, custody=self.custody, registry=self.registry, clock=clock, notify=lambda *a: self.notices.append(a))
         self.slept = []

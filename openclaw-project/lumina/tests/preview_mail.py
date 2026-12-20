@@ -435,6 +435,7 @@ PROVIDERS = {
 wiring.sign_in_providers = lambda: PROVIDERS
 from accounts import notifications
 notifications.available = lambda account: True
+wiring.boards_on = lambda account: True
 _real_switch = wiring.switch_on
 ON = {'mail_calendar_dashboard', 'mail_calendar_writes', 'open_access'}
 wiring.switch_on = lambda name: name in ON or _real_switch(name)

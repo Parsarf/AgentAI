@@ -168,6 +168,17 @@ class Notifications:
                 expired = kind == 'approval' and not con.execute(
                     "SELECT 1 FROM handoffs WHERE account_id=? AND actor_id=? AND id=? AND state='waiting' AND expires_epoch>?",
                     (*scope, row['event_key'], now)).fetchone()
+                if kind == 'deadline':
+                    parts = row['event_key'].split(':')
+                    if len(parts) == 4:
+                        task = con.execute('''SELECT t.task_json FROM board_tasks t JOIN connector_connections c
+                            ON c.account_id=t.account_id AND c.id=t.connection_id JOIN connector_grants g ON
+                            g.account_id=t.account_id AND g.connection_id=t.connection_id AND g.resource_id=t.board
+                            WHERE t.account_id=? AND t.connection_id=? AND t.id=? AND c.state='connected' AND g.resource_kind='board' ''',
+                            (p.account_id, parts[0], parts[1])).fetchone()
+                        data = json.loads(task[0])['data'] if task else {}
+                        expired = (str(data.get('due_epoch')) != parts[2] or data.get('status') == 'done'
+                                   or (parts[3] == 'soon' and int(parts[2]) <= now))
                 if expired or channel not in settings['channels'] or not accessible(con, p, row['conversation_id']):
                     con.execute("UPDATE notification_delivery SET state='cancelled'" + where, args)
                     continue

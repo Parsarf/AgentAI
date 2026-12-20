@@ -163,3 +163,6 @@ urlpatterns += [
 
 from . import notifications
 urlpatterns += [path('v1/notifications', notifications.inbox)]
+
+from . import boards
+urlpatterns += [path('v1/boards/link', boards.link), path('v1/boards/status', boards.status)]

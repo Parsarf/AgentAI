@@ -140,6 +140,7 @@ class Registry:
     it cannot be undone, an inverse and every compensation must be write kinds of the same connector, and nothing may be declared twice."""
     def __init__(self):
         self._items = {}
+        self.board_enabled = lambda account: True
 
     def register(self, declaration: Declaration, adapter_factory):
         if not isinstance(declaration, Declaration) or not declaration.provider or declaration.provider in self._items:
@@ -364,6 +365,8 @@ class ConnectorClient:
             if not organizations.connector_allowed(con, account_id, row['service']):
                 raise ConnectorFault('refused')
         declaration = self.registry.declaration(row['service'])
+        if declaration and 'board' in declaration.resource_kinds and not self.registry.board_enabled(account_id):
+            raise ConnectorFault('refused')
         adapter = self.registry.adapter(row['service'])
         if declaration is None or adapter is None:
             raise ConnectorFault('refused')

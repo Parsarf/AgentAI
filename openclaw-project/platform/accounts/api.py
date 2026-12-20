@@ -25,6 +25,7 @@ def features(request):
     from .notifications import available
     return {
         'chat': True,
+        'boards': wiring.boards_on(getattr(request, 'account_id', None)),
         'notifications': available(getattr(request, 'account_id', None)),
         'execution': wiring.switch_on('customer_execution'),      # false: messages are saved and wait; true: the assistant answers
         'browse': wiring.switch_on('browse_tasks'),               # the browser agent may be chosen for interactive goals
